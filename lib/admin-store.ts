@@ -138,7 +138,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
   description: SITE_CONFIG.description,
   adsenseEnabled: true,
   adsenseClientId: 'ca-pub-8381284855782594',
-  analyticsId: 'G-0RXE2K2K6P',
+  analyticsId: 'G-V5W0JJZGPF',
   announcementEnabled: true,
   announcementText: '🔥 Explore Curated AI Tools for 2026 — Directory & Practical Guides',
   announcementLink: '/tools',

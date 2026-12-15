@@ -4,34 +4,32 @@ import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 import { useEffect } from 'react';
 
-const GA_MEASUREMENT_ID = 'G-0RXE2K2K6P';
+const GA_MEASUREMENT_ID = 'G-V5W0JJZGPF';
+const GA_STREAM_ID = '16553035067';
 
 export default function AnalyticsScripts() {
   const pathname = usePathname();
-  const isAdmin = pathname?.startsWith('/admin');
+  const isAdmin = Boolean(pathname?.startsWith('/admin'));
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      if (isAdmin) {
-        // Officially disable Google Analytics tracking on admin pages
-        (window as any)[`ga-disable-${GA_MEASUREMENT_ID}`] = true;
-      } else {
-        (window as any)[`ga-disable-${GA_MEASUREMENT_ID}`] = false;
-      }
+      // Officially disable Google Analytics tracking on admin pages
+      (window as unknown as Record<string, boolean>)[`ga-disable-${GA_MEASUREMENT_ID}`] = isAdmin;
     }
   }, [isAdmin]);
 
-  // Completely omit analytics & advertising scripts on admin dashboard & login
+  // Completely omit analytics scripts on admin dashboard & login
   if (isAdmin) {
     return null;
   }
 
   return (
     <>
-      {/* Google Analytics 4 */}
+      {/* Google Analytics 4 (Stream ID: 16553035067) */}
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
         strategy="afterInteractive"
+        data-stream-id={GA_STREAM_ID}
       />
       <Script id="google-analytics" strategy="afterInteractive">
         {`
