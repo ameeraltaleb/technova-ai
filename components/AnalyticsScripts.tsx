@@ -25,6 +25,15 @@ export default function AnalyticsScripts() {
 
   return (
     <>
+      {/* Google AdSense Auto Ads & Verification (excluded from /admin) */}
+      <Script
+        id="google-adsense"
+        async
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8381284855782594"
+        crossOrigin="anonymous"
+        strategy="afterInteractive"
+      />
+
       {/* Google Analytics 4 (Stream ID: 16553035067) */}
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
@@ -35,6 +44,12 @@ export default function AnalyticsScripts() {
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          gtag('consent', 'default', {
+            'ad_storage': 'granted',
+            'ad_user_data': 'granted',
+            'ad_personalization': 'granted',
+            'analytics_storage': 'granted'
+          });
           gtag('js', new Date());
           gtag('config', '${GA_MEASUREMENT_ID}');
         `}
