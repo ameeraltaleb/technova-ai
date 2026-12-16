@@ -155,7 +155,7 @@ export default async function ModelsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <main style={{ minHeight: '80vh', paddingBottom: 'var(--space-16)' }}>
+      <div style={{ minHeight: '80vh', paddingBottom: 'var(--space-16)' }}>
         {/* Hero Section with Generous Fixed-Navbar Offset and Glowing Radial Backdrop */}
         <section className="models-hero">
           <div className="container models-hero__inner">
@@ -593,7 +593,7 @@ export default async function ModelsPage() {
             </div>
           </section>
         </div>
-      </main>
+      </div>
     </>
   );
 }

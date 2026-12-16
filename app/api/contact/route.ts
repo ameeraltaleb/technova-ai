@@ -61,24 +61,31 @@ export async function POST(req: Request) {
       message: 'Thank you! Your message has been sent successfully. We will get back to you shortly.',
       id,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Contact API Error:', error);
+    const message = error instanceof Error ? error.message : 'An error occurred while submitting your inquiry. Please try again.';
     return NextResponse.json(
       {
         success: false,
-        error: error.message || 'An error occurred while submitting your inquiry. Please try again.',
+        error: message,
       },
       { status: 500 }
     );
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const adminSecret = process.env.ADMIN_API_SECRET || process.env.CRON_SECRET;
+  const authHeader = req.headers.get('authorization');
+  if (!adminSecret || authHeader !== `Bearer ${adminSecret}`) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const messages = await FirebaseService.getContactMessages();
     return NextResponse.json({ success: true, messages });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Internal server error';
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }
 

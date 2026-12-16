@@ -23,7 +23,7 @@ export default function robots(): MetadataRoute.Robots {
           'Applebot',
         ],
         allow: '/',
-        disallow: ['/api/', '/admin/'],
+        disallow: ['/api/', '/admin/', '/admin'],
       },
       {
         userAgent: [
@@ -34,7 +34,7 @@ export default function robots(): MetadataRoute.Robots {
           'Bytespider',
         ],
         allow: '/',
-        disallow: ['/api/', '/admin/'],
+        disallow: ['/api/', '/admin/', '/admin'],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
