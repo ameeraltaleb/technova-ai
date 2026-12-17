@@ -1,6 +1,6 @@
 import { CATEGORIES } from '@/lib/data';
 import { getLiveArticleById, getLiveArticles } from '@/lib/public-data';
-import { getArticleImage, parseTOC, injectHeadingIds, qualifyArticleContentLinks, formatMetaDescription, formatMetaTitle, ensureImageAlts, renderMarkdownToHtml, extractFaqsFromHtml } from '@/lib/utils';
+import { getArticleImage, getOptimizedImageUrl, parseTOC, injectHeadingIds, qualifyArticleContentLinks, formatMetaDescription, formatMetaTitle, ensureImageAlts, renderMarkdownToHtml, extractFaqsFromHtml, buildAlternates, toIsoDate } from '@/lib/utils';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ReadingProgress from '@/components/ReadingProgress';
@@ -23,33 +23,40 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
 
   const rawImage = getArticleImage(article as any);
-  const image = rawImage && rawImage.startsWith('/') ? `https://www.technova-ai.online${rawImage}` : rawImage;
+  const absImage = rawImage && rawImage.startsWith('/') ? `https://www.technova-ai.online${rawImage}` : rawImage;
+  const discoverImage = absImage ? getOptimizedImageUrl(absImage, 1200, 675) : '';
   const articleUrl = `https://www.technova-ai.online/article/${article.id}`;
-  const metaTitle = formatMetaTitle(article.title, 75, 'TechNova AI');
+  const metaTitle = formatMetaTitle(article.title, 70, 'TechNova AI');
   const metaDescription = formatMetaDescription(article.excerpt, `${metaTitle} — In-depth guide and tech analysis on TechNova AI.`);
+  const categoryData = CATEGORIES.find(c => c.id === article.category);
+  const categoryName = categoryData?.name || article.category;
+  const publishedIso = toIsoDate(article.date) || article.date;
+  const modifiedIso = toIsoDate((article as { updatedAt?: unknown }).updatedAt) || publishedIso;
 
   return {
     title: {
       absolute: metaTitle,
     },
     description: metaDescription,
-    alternates: {
-      canonical: articleUrl,
-    },
+    keywords: article.tags?.length ? article.tags : undefined,
+    alternates: buildAlternates(`/article/${article.id}`),
     openGraph: {
       title: metaTitle,
       description: metaDescription,
       type: 'article',
       url: articleUrl,
-      publishedTime: article.date,
+      publishedTime: publishedIso,
+      modifiedTime: modifiedIso,
+      section: categoryName,
+      tags: article.tags?.length ? article.tags : undefined,
       authors: [article.author.name],
-      images: image ? [{ url: image, width: 800, height: 450, alt: metaTitle }] : [],
+      images: discoverImage ? [{ url: discoverImage, width: 1200, height: 675, alt: metaTitle }] : [],
     },
     twitter: {
       card: 'summary_large_image',
       title: metaTitle,
       description: metaDescription,
-      images: image ? [image] : [],
+      images: discoverImage ? [discoverImage] : [],
     },
   };
 }
@@ -140,14 +147,34 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
     : rankedArticles.slice(0, 3);
 
   // JSON-LD: Article + BreadcrumbList + Optional FAQPage
+  const absArticleImage = articleImage && articleImage.startsWith('/')
+    ? `https://www.technova-ai.online${articleImage}`
+    : articleImage;
+  const discoverJsonLdImage = absArticleImage ? getOptimizedImageUrl(absArticleImage, 1200, 675) : '';
+  const publishedIso = toIsoDate(article.date) || article.date;
+  const modifiedIso = toIsoDate((article as { updatedAt?: unknown }).updatedAt) || publishedIso;
+  const plainTextWords = compiledContent.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: article.title,
     description: article.excerpt,
-    image: articleImage,
-    datePublished: article.date,
-    dateModified: article.date,
+    image: discoverJsonLdImage
+      ? {
+          '@type': 'ImageObject',
+          url: discoverJsonLdImage,
+          width: 1200,
+          height: 675,
+        }
+      : undefined,
+    datePublished: publishedIso,
+    dateModified: modifiedIso,
+    articleSection: categoryName,
+    keywords: article.tags?.length ? article.tags.join(', ') : undefined,
+    wordCount: plainTextWords > 0 ? plainTextWords : undefined,
+    inLanguage: isArabicArticle ? 'ar' : 'en-US',
+    isAccessibleForFree: true,
     author: {
       '@type': 'Person',
       name: article.author.name,

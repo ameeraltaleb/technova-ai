@@ -32,6 +32,27 @@ async function revalidateNewlyReleasedArticles(): Promise<string[]> {
   return released.map((a) => a.id);
 }
 
+const INDEXNOW_KEY = 'b7e94c2f8a1d4e6b9c3a5f7d2e8b4a1c';
+const SITE_HOST = 'www.technova-ai.online';
+
+async function pingIndexNow(articleIds: string[]) {
+  if (!articleIds.length) return;
+  try {
+    await fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({
+        host: SITE_HOST,
+        key: INDEXNOW_KEY,
+        keyLocation: `https://${SITE_HOST}/${INDEXNOW_KEY}.txt`,
+        urlList: articleIds.map((id) => `https://${SITE_HOST}/article/${id}`),
+      }),
+    });
+  } catch (err) {
+    console.warn('IndexNow ping failed (non-fatal):', err);
+  }
+}
+
 async function runCron(token?: string) {
   let revalidated: string[] = [];
   try {
@@ -43,6 +64,9 @@ async function runCron(token?: string) {
   const result = await autoPublishDueArticles(token);
   if (result.success && (result as any).publishedCount > 0 && revalidated.length === 0) {
     revalidatePath('/', 'layout');
+  }
+  if (revalidated.length > 0) {
+    await pingIndexNow(revalidated);
   }
   return { ...result, revalidated };
 }

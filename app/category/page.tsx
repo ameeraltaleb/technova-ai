@@ -1,36 +1,64 @@
+import type { Metadata } from 'next';
 import { getLiveArticles, getCategoriesWithCounts } from '@/lib/public-data';
-import { getArticleImage } from '@/lib/utils';
+import { getArticleImage, buildAlternates } from '@/lib/utils';
 import Link from 'next/link';
 
 export const revalidate = 3600;
 
-export const metadata = {
-  title: 'All Categories, Topics & Article Search',
-  description: 'Search and browse all in-depth AI reviews, developer guides, and tech categories on TechNova AI — AI Tools, Dev Tools, Security, Cloud, and more.',
-  alternates: {
-    canonical: 'https://www.technova-ai.online/category',
-  },
-};
+const PAGE_SIZE = 24;
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Promise<{ search?: string; q?: string; page?: string }>;
+}): Promise<Metadata> {
+  const resolved = searchParams ? await searchParams : {};
+  const rawQuery = (resolved?.search || resolved?.q || '').trim();
+  const pageNum = Math.max(1, parseInt(resolved?.page || '1', 10) || 1);
+
+  if (rawQuery) {
+    return {
+      title: `Search: ${rawQuery}`,
+      description: `Search results for "${rawQuery}" across TechNova AI reviews, developer guides, and AI tools.`,
+      alternates: buildAlternates('/category'),
+      robots: { index: false, follow: true },
+    };
+  }
+
+  return {
+    title: pageNum > 1
+      ? `All Categories & Articles — Page ${pageNum}`
+      : 'All Categories, Topics & Article Search',
+    description: 'Search and browse all in-depth AI reviews, developer guides, and tech categories on TechNova AI — AI Tools, Dev Tools, Security, Cloud, and more.',
+    alternates: buildAlternates(pageNum > 1 ? `/category?page=${pageNum}` : '/category'),
+  };
+}
 
 export default async function AllCategoriesPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ search?: string; q?: string }>;
+  searchParams?: Promise<{ search?: string; q?: string; page?: string }>;
 }) {
   const resolvedParams = searchParams ? await searchParams : {};
   const rawQuery = (resolvedParams?.search || resolvedParams?.q || '').trim();
   const query = rawQuery.toLowerCase();
+  const requestedPage = Math.max(1, parseInt(resolvedParams?.page || '1', 10) || 1);
 
   const articles = await getLiveArticles();
   const categories = getCategoriesWithCounts(articles);
   const categoryNameMap = new Map(categories.map((c) => [c.id, c]));
 
-  const filteredArticles = query
+  const matchingArticles = query
     ? articles.filter((art) => {
         const hay = `${art.title} ${art.excerpt} ${(art.tags || []).join(' ')} ${art.category}`.toLowerCase();
         return hay.includes(query);
       })
-    : articles.slice(0, 24);
+    : articles;
+
+  const totalPages = Math.max(1, Math.ceil(matchingArticles.length / PAGE_SIZE));
+  const currentPage = Math.min(requestedPage, totalPages);
+  const startIdx = (currentPage - 1) * PAGE_SIZE;
+  const filteredArticles = matchingArticles.slice(startIdx, startIdx + PAGE_SIZE);
 
   return (
     <>
@@ -45,7 +73,7 @@ export default async function AllCategoriesPage({
           </h1>
           <p className="category-hero__description">
             {rawQuery
-              ? `Found ${filteredArticles.length} matching article${filteredArticles.length === 1 ? '' : 's'} on TechNova AI`
+              ? `Found ${matchingArticles.length} matching article${matchingArticles.length === 1 ? '' : 's'} on TechNova AI`
               : 'Browse all specialized technology verticals or search our full library of reviews and benchmarks.'}
           </p>
           <p className="category-hero__count">
@@ -134,7 +162,7 @@ export default async function AllCategoriesPage({
                 {rawQuery ? '// Search Matches' : '// Full Editorial Archive'}
               </div>
               <h2 className="section__title">
-                {rawQuery ? `Matching Articles (${filteredArticles.length})` : 'Latest Reviews, Benchmarks & Guides'}
+                {rawQuery ? `Matching Articles (${matchingArticles.length})` : 'Latest Reviews, Benchmarks & Guides'}
               </h2>
             </div>
           </div>
@@ -184,6 +212,65 @@ export default async function AllCategoriesPage({
                 );
               })}
             </div>
+          )}
+
+          {totalPages > 1 && (
+            <nav
+              aria-label="Article archive pagination"
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '10px',
+                flexWrap: 'wrap',
+                marginTop: 'var(--space-10)',
+              }}
+            >
+              {currentPage > 1 && (
+                <Link
+                  href={rawQuery ? `/category?search=${encodeURIComponent(rawQuery)}&page=${currentPage - 1}` : currentPage - 1 === 1 ? '/category' : `/category?page=${currentPage - 1}`}
+                  className="btn btn--outline"
+                  rel="prev"
+                  style={{ padding: '10px 16px' }}
+                >
+                  ← Previous
+                </Link>
+              )}
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2)
+                .map((p, idx, arr) => {
+                  const prev = arr[idx - 1];
+                  const showEllipsis = prev && p - prev > 1;
+                  const href = rawQuery
+                    ? `/category?search=${encodeURIComponent(rawQuery)}&page=${p}`
+                    : p === 1
+                    ? '/category'
+                    : `/category?page=${p}`;
+                  return (
+                    <span key={p} style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+                      {showEllipsis && <span style={{ color: 'var(--text-tertiary)' }}>…</span>}
+                      <Link
+                        href={href}
+                        className={p === currentPage ? 'btn btn--primary' : 'btn btn--outline'}
+                        aria-current={p === currentPage ? 'page' : undefined}
+                        style={{ padding: '10px 14px', minWidth: '42px', textAlign: 'center' }}
+                      >
+                        {p}
+                      </Link>
+                    </span>
+                  );
+                })}
+              {currentPage < totalPages && (
+                <Link
+                  href={rawQuery ? `/category?search=${encodeURIComponent(rawQuery)}&page=${currentPage + 1}` : `/category?page=${currentPage + 1}`}
+                  className="btn btn--outline"
+                  rel="next"
+                  style={{ padding: '10px 16px' }}
+                >
+                  Next →
+                </Link>
+              )}
+            </nav>
           )}
         </div>
       </section>

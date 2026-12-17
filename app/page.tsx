@@ -2,15 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLiveArticles, getLiveTools, getLiveNews, getCategoriesWithCounts } from '@/lib/public-data';
 import { CATEGORIES } from '@/lib/data';
-import { getArticleImage, getOptimizedImageUrl } from '@/lib/utils';
+import { getArticleImage, getOptimizedImageUrl, buildAlternates } from '@/lib/utils';
 import Newsletter from '@/components/Newsletter';
 
 export const revalidate = 900; // ISR: regenerate homepage at most every 15 minutes
 
 export const metadata: Metadata = {
-  alternates: {
-    canonical: 'https://www.technova-ai.online/',
-  },
+  alternates: buildAlternates('/'),
 };
 
 export default async function Home() {

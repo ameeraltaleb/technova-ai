@@ -698,5 +698,41 @@ export function renderMarkdownToHtml(raw: string): string {
   return html;
 }
 
+export const SITE_URL = 'https://www.technova-ai.online';
+
+/**
+ * Builds Next.js `alternates` metadata preserving both canonical URL and RSS feed autodiscovery.
+ */
+export function buildAlternates(pathOrUrl: string) {
+  const canonical = pathOrUrl.startsWith('http')
+    ? pathOrUrl
+    : `${SITE_URL}${pathOrUrl === '/' ? '' : pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`}`;
+
+  return {
+    canonical,
+    types: {
+      'application/rss+xml': `${SITE_URL}/feed.xml`,
+    },
+  };
+}
+
+/**
+ * Safely converts a date value (ISO string, human-readable date, or Firestore timestamp)
+ * into a valid ISO 8601 string for OpenGraph and Schema.org JSON-LD.
+ */
+export function toIsoDate(value: unknown): string | undefined {
+  if (!value) return undefined;
+  if (typeof (value as { toMillis?: () => number }).toMillis === 'function') {
+    const ms = (value as { toMillis: () => number }).toMillis();
+    return Number.isFinite(ms) ? new Date(ms).toISOString() : undefined;
+  }
+  if (typeof (value as { seconds?: number }).seconds === 'number') {
+    return new Date((value as { seconds: number }).seconds * 1000).toISOString();
+  }
+  const d = new Date(String(value));
+  return isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+
+
 
 

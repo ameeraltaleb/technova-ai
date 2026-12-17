@@ -1,4 +1,5 @@
 import { getLiveTools } from '@/lib/public-data';
+import { buildAlternates } from '@/lib/utils';
 import Link from 'next/link';
 import ToolsDirectoryClient from '@/components/ToolsDirectoryClient';
 import AdSlot from '@/components/AdSlot';
@@ -9,9 +10,7 @@ export const metadata = {
   title: 'Best AI Tools Directory & Enterprise SaaS Reviews (2026)',
   description:
     'Explore our independently tested directory of the best AI tools, developer copilots, cybersecurity platforms, and productivity software in 2026.',
-  alternates: {
-    canonical: 'https://www.technova-ai.online/tools',
-  },
+  alternates: buildAlternates('/tools'),
 };
 
 export default async function ToolsPage() {

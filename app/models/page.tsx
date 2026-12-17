@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTrendingModels, FAQ_ITEMS } from '@/lib/huggingface';
 import { getLiveArticles } from '@/lib/public-data';
-import { getArticleImage } from '@/lib/utils';
+import { getArticleImage, buildAlternates } from '@/lib/utils';
 import ModelsDirectoryClient from '@/components/ModelsDirectoryClient';
 import VramCalculator from '@/components/VramCalculator';
 import EditorModelPicks from '@/components/EditorModelPicks';
@@ -30,9 +30,7 @@ export const metadata: Metadata = {
     'gguf quantization guide',
     'local AI benchmarks',
   ],
-  alternates: {
-    canonical: 'https://www.technova-ai.online/models',
-  },
+  alternates: buildAlternates('/models'),
   openGraph: {
     title: 'Open-Source AI Models Hub & VRAM Calculator | TechNova AI',
     description:

@@ -1,6 +1,6 @@
 import { CATEGORIES } from '@/lib/data';
 import { getLiveArticles } from '@/lib/public-data';
-import { getArticleImage } from '@/lib/utils';
+import { getArticleImage, buildAlternates } from '@/lib/utils';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -22,9 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title: cat.name,
     description: `Browse comprehensive reviews, guides, and articles related to ${cat.name} on TechNova AI.`,
-    alternates: {
-      canonical: catUrl,
-    },
+    alternates: buildAlternates(`/category/${cat.id}`),
     openGraph: {
       title: `${cat.name} — TechNova AI`,
       description: `Browse comprehensive reviews, guides, and articles related to ${cat.name} on TechNova AI.`,

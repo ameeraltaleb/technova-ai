@@ -1,4 +1,5 @@
 import { getLiveNews } from '@/lib/public-data';
+import { buildAlternates } from '@/lib/utils';
 import Link from 'next/link';
 
 export const revalidate = 3600;
@@ -6,9 +7,7 @@ export const revalidate = 3600;
 export const metadata = {
   title: 'Tech News Bites & Daily AI Updates',
   description: 'Quick, bite-sized updates on the latest in tech and AI.',
-  alternates: {
-    canonical: 'https://www.technova-ai.online/news',
-  },
+  alternates: buildAlternates('/news'),
 };
 
 export default async function NewsPage() {
@@ -37,7 +36,7 @@ export default async function NewsPage() {
                   <span style={{ fontWeight: 600, color: 'var(--color-primary-light)' }}>{news.source}</span>
                   <span>{news.date}</span>
                 </div>
-                <h3 style={{ fontSize: 'var(--text-xl)', marginBottom: 'var(--space-3)', lineHeight: 1.4 }}>{news.headline}</h3>
+                <h2 style={{ fontSize: 'var(--text-xl)', marginBottom: 'var(--space-3)', lineHeight: 1.4 }}>{news.headline}</h2>
                 <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>{news.content}</p>
               </article>
             ))}
