@@ -10,7 +10,7 @@ export async function callAdminAiApi(body: Record<string, any>): Promise<Respons
   };
 
   try {
-    if (auth.currentUser) {
+    if (auth?.currentUser) {
       const token = await auth.currentUser.getIdToken();
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;

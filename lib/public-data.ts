@@ -99,9 +99,10 @@ export async function getLiveArticles(options?: { includeUnpublished?: boolean }
     }
   }
 
-  try {
-    const colRef = collection(db, 'articles');
-    const snap = await getDocs(colRef);
+  if (db) {
+    try {
+      const colRef = collection(db, 'articles');
+      const snap = await getDocs(colRef);
     if (!snap.empty) {
       const firestoreArticles = snap.docs
         .map((d) => {
@@ -137,8 +138,9 @@ export async function getLiveArticles(options?: { includeUnpublished?: boolean }
       }
       return includeUnpublished ? sorted : sorted.filter(isArticlePublished);
     }
-  } catch (error) {
-    console.warn('getLiveArticles fallback to static:', error);
+    } catch (error) {
+      console.warn('getLiveArticles fallback to static:', error);
+    }
   }
   const sorted = sortArticlesByNewest(Array.from(staticMap.values()));
   if (typeof window === 'undefined') {
@@ -162,23 +164,25 @@ export async function getLiveArticleById(id: string, options?: { allowUnpublishe
 
   let article: ArticleItem | null = null;
 
-  try {
-    const docRef = doc(db, 'articles', id);
-    const snap = await getDoc(docRef);
-    if (snap.exists()) {
-      article = snap.data() as ArticleItem;
-      if (article && SEO_OPTIMIZED_SLUGS.has(id) && staticFound) {
-        article = {
-          ...article,
-          title: staticFound.title,
-          excerpt: staticFound.excerpt,
-          content: staticFound.content,
-          readTime: staticFound.readTime,
-        };
+  if (db) {
+    try {
+      const docRef = doc(db, 'articles', id);
+      const snap = await getDoc(docRef);
+      if (snap.exists()) {
+        article = snap.data() as ArticleItem;
+        if (article && SEO_OPTIMIZED_SLUGS.has(id) && staticFound) {
+          article = {
+            ...article,
+            title: staticFound.title,
+            excerpt: staticFound.excerpt,
+            content: staticFound.content,
+            readTime: staticFound.readTime,
+          };
+        }
       }
+    } catch (error) {
+      console.warn(`getLiveArticleById(${id}) fallback:`, error);
     }
-  } catch (error) {
-    console.warn(`getLiveArticleById(${id}) fallback:`, error);
   }
 
   if (!article) {
@@ -196,33 +200,37 @@ export async function getLiveArticleById(id: string, options?: { allowUnpublishe
 }
 
 export async function getLiveTools(): Promise<ToolItem[]> {
-  try {
-    const colRef = collection(db, 'tools');
-    const snap = await getDocs(colRef);
-    if (!snap.empty) {
-      const firestoreTools = snap.docs.map((d) => d.data() as ToolItem);
-      const firestoreIds = new Set(firestoreTools.map((t) => t.id));
-      const remainingStatic = (TOOLS as ToolItem[]).filter((t) => !firestoreIds.has(t.id));
-      return [...firestoreTools, ...remainingStatic];
+  if (db) {
+    try {
+      const colRef = collection(db, 'tools');
+      const snap = await getDocs(colRef);
+      if (!snap.empty) {
+        const firestoreTools = snap.docs.map((d) => d.data() as ToolItem);
+        const firestoreIds = new Set(firestoreTools.map((t) => t.id));
+        const remainingStatic = (TOOLS as ToolItem[]).filter((t) => !firestoreIds.has(t.id));
+        return [...firestoreTools, ...remainingStatic];
+      }
+    } catch (error) {
+      console.warn('getLiveTools fallback to static:', error);
     }
-  } catch (error) {
-    console.warn('getLiveTools fallback to static:', error);
   }
   return TOOLS as ToolItem[];
 }
 
 export async function getLiveNews(): Promise<NewsItem[]> {
-  try {
-    const colRef = collection(db, 'news');
-    const snap = await getDocs(colRef);
-    if (!snap.empty) {
-      const firestoreNews = snap.docs.map((d) => d.data() as NewsItem);
-      const firestoreIds = new Set(firestoreNews.map((n) => n.id));
-      const remainingStatic = (NEWS as NewsItem[]).filter((n) => !firestoreIds.has(n.id));
-      return [...firestoreNews, ...remainingStatic];
+  if (db) {
+    try {
+      const colRef = collection(db, 'news');
+      const snap = await getDocs(colRef);
+      if (!snap.empty) {
+        const firestoreNews = snap.docs.map((d) => d.data() as NewsItem);
+        const firestoreIds = new Set(firestoreNews.map((n) => n.id));
+        const remainingStatic = (NEWS as NewsItem[]).filter((n) => !firestoreIds.has(n.id));
+        return [...firestoreNews, ...remainingStatic];
+      }
+    } catch (error) {
+      console.warn('getLiveNews fallback to static:', error);
     }
-  } catch (error) {
-    console.warn('getLiveNews fallback to static:', error);
   }
   return NEWS as NewsItem[];
 }

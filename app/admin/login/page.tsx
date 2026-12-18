@@ -21,6 +21,11 @@ export default function AdminLoginPage() {
       return;
     }
 
+    if (!auth) {
+      setError('إعدادات Firebase غير مكتملة. يرجى ضبط متغيرات البيئة (NEXT_PUBLIC_FIREBASE_*) قبل تسجيل الدخول.');
+      return;
+    }
+
     setLoading(true);
     setError('');
 

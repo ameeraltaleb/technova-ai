@@ -129,6 +129,11 @@ export default function AdminPage() {
     }
 
     // 2. Live Firebase Auth session listener
+    if (!auth) {
+      AdminStore.setAuthState(null);
+      router.push('/admin/login');
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (!firebaseUser) {
         AdminStore.setAuthState(null);
@@ -354,7 +359,9 @@ export default function AdminPage() {
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      if (auth) {
+        await signOut(auth);
+      }
     } catch (e) {
       console.error(e);
     }

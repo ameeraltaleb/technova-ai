@@ -366,14 +366,16 @@ export async function autoPublishDueArticles(customToken?: string) {
           bufferSharedAt: new Date().toISOString(),
         };
 
-        try {
-          const docRef = doc(db, 'articles', art.id);
-          await setDoc(docRef, {
-            ...updatedArticle,
-            updatedAt: new Date(),
-          }, { merge: true });
-        } catch (dbErr) {
-          console.warn(`Failed to update Firestore for ${art.id}:`, dbErr);
+        if (db) {
+          try {
+            const docRef = doc(db, 'articles', art.id);
+            await setDoc(docRef, {
+              ...updatedArticle,
+              updatedAt: new Date(),
+            }, { merge: true });
+          } catch (dbErr) {
+            console.warn(`Failed to update Firestore for ${art.id}:`, dbErr);
+          }
         }
 
         publishedResults.push({
