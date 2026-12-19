@@ -1,7 +1,13 @@
 import { db } from './firebase';
 import { collection, getDocs, doc, getDoc, query, orderBy } from 'firebase/firestore';
 import { ARTICLES, TOOLS, NEWS, CATEGORIES } from './data';
+import trendingArticlesDec2026 from '../data/trending_articles_dec_2026.json';
 import { ArticleItem, ToolItem, NewsItem } from './admin-store';
+
+const STATIC_ARTICLES = [
+  ...(trendingArticlesDec2026 as unknown as ArticleItem[]),
+  ...(ARTICLES as unknown as ArticleItem[]),
+];
 
 export function getArticleTimestamp(
   article: ArticleItem & { updatedAt?: any; createdAt?: any }
@@ -65,6 +71,7 @@ const SEO_OPTIMIZED_SLUGS = new Set([
   'ai-in-us-universities-detector-bans-reversed',
   'webassembly-is-it-replacing-javascript',
   'why-rust-loved-programming-language',
+  ...(trendingArticlesDec2026 as Array<{ id: string }>).map((a) => a.id),
 ]);
 
 // Consolidated duplicate slugs permanently 301-redirected in next.config.ts
@@ -93,7 +100,7 @@ export async function getLiveArticles(options?: { includeUnpublished?: boolean }
   }
 
   const staticMap = new Map<string, ArticleItem>();
-  for (const art of (ARTICLES as unknown as ArticleItem[])) {
+  for (const art of STATIC_ARTICLES) {
     if (art.id && !staticMap.has(art.id)) {
       staticMap.set(art.id, art);
     }
@@ -151,7 +158,7 @@ export async function getLiveArticles(options?: { includeUnpublished?: boolean }
 }
 
 export async function getLiveArticleById(id: string, options?: { allowUnpublished?: boolean }): Promise<ArticleItem | null> {
-  const staticFound = (ARTICLES.find((a) => a.id === id) as unknown as ArticleItem) || null;
+  const staticFound = STATIC_ARTICLES.find((a) => a.id === id) || null;
 
   // Use the in-memory cache first if warm to save Firestore reads
   if (typeof window === 'undefined' && cachedAllArticles && Date.now() - cachedAt < CACHE_TTL_MS) {
