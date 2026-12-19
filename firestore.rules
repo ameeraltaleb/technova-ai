@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Validate clean URL slug format (lowercase alphanumeric and hyphens, 2-120 chars)
+    function isValidSkillSlug(slug) {
+      return slug is string
+        && slug.size() >= 2
+        && slug.size() <= 120
+        && slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+    }
+
+    // Verify a client update ONLY increments copies_count by exactly +1 on a published skill
+    function isValidCopyCountIncrement() {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      return resource.data.status == 'published'
+        && affected.hasOnly(['copies_count'])
+        && resource.data.copies_count is int
+        && resource.data.copies_count >= 0
+        && request.resource.data.copies_count is int
+        && request.resource.data.copies_count == resource.data.copies_count + 1;
+    }
+
+    // =========================================================
+    // AI Skills Library (/skills/{slug})
+    // =========================================================
+    // - Public can ONLY read skills with status == 'published'
+    // - Public create and delete are strictly blocked
+    //   (All publishing/editing runs via Firebase Admin SDK)
+    // - Public update is strictly restricted to incrementing
+    //   copies_count by +1 via FieldValue.increment(1)
+    // =========================================================
+    match /skills/{slug} {
+      allow get: if isValidSkillSlug(slug)
+        && resource.data.status == 'published';
+
+      allow list: if resource.data.status == 'published';
+
+      allow create: if false;
+      allow delete: if false;
+
+      allow update: if isValidSkillSlug(slug)
+        && isValidCopyCountIncrement();
+    }
+
+    // Default deny for any unmatched collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

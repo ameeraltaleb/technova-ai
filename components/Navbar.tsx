@@ -147,6 +147,10 @@ export default function Navbar() {
               </div>
             </div>
 
+            <Link href="/skills" className="navbar__link">
+              AI Skills
+            </Link>
+
             <Link href="/tools" className="navbar__link">
               Tools
             </Link>
@@ -273,6 +277,10 @@ export default function Navbar() {
               <Link href="/category" className="mobile-drawer__link" onClick={() => setIsMobileOpen(false)}>
                 <span className="mobile-drawer__link-icon">📚</span>
                 <span>All Articles & Reviews</span>
+              </Link>
+              <Link href="/skills" className="mobile-drawer__link" onClick={() => setIsMobileOpen(false)}>
+                <span className="mobile-drawer__link-icon">🧩</span>
+                <span>AI Skills Library</span>
               </Link>
               <Link href="/tools" className="mobile-drawer__link" onClick={() => setIsMobileOpen(false)}>
                 <span className="mobile-drawer__link-icon">⚡</span>

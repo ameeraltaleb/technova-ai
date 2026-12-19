@@ -1,21 +1,31 @@
 import type { MetadataRoute } from 'next';
 import { CATEGORIES } from '@/lib/data';
 import { getLiveArticles, getArticleTimestamp } from '@/lib/public-data';
+import { getPublishedSkills } from '@/lib/skills-service';
 
 export const revalidate = 3600; // Revalidate sitemap every hour
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.technova-ai.online';
 
-  // Fetch live articles from Firestore with fallback to initial articles (already sorted newest first)
-  const liveArticles = await getLiveArticles();
+  // Fetch live articles and published skills (both cached in memory for 5 min)
+  const [liveArticles, publishedSkills] = await Promise.all([
+    getLiveArticles(),
+    getPublishedSkills(),
+  ]);
+
   const latestArticleTs = liveArticles.length > 0 ? getArticleTimestamp(liveArticles[0]) : null;
   const latestDate = latestArticleTs ? new Date(latestArticleTs) : new Date();
+  const latestSkillDate =
+    publishedSkills.length > 0 && publishedSkills[0].created_at
+      ? new Date(publishedSkills[0].created_at)
+      : latestDate;
 
   const staticLegalDate = new Date('2026-10-01T00:00:00.000Z');
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: latestDate, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/skills`, lastModified: latestSkillDate, changeFrequency: 'daily', priority: 0.9 },
     { url: `${baseUrl}/category`, lastModified: latestDate, changeFrequency: 'daily', priority: 0.8 },
     { url: `${baseUrl}/tools`, lastModified: latestDate, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/models`, lastModified: latestDate, changeFrequency: 'daily', priority: 0.85 },
@@ -26,6 +36,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/terms`, lastModified: staticLegalDate, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/disclaimer`, lastModified: staticLegalDate, changeFrequency: 'yearly', priority: 0.3 },
   ];
+
+  const skillPages: MetadataRoute.Sitemap = publishedSkills.map((skill) => ({
+    url: `${baseUrl}/skills/${skill.slug}`,
+    lastModified: skill.created_at ? new Date(skill.created_at) : latestSkillDate,
+    changeFrequency: 'weekly' as const,
+    priority: 0.85,
+  }));
 
   const articlePages: MetadataRoute.Sitemap = liveArticles.map((article) => {
     const ts = getArticleTimestamp(article);
@@ -48,7 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  const allEntries = [...staticPages, ...articlePages, ...categoryPages];
+  const allEntries = [...staticPages, ...skillPages, ...articlePages, ...categoryPages];
 
   // Defensive deduplication across the entire combined sitemap
   const urlMap = new Map<string, MetadataRoute.Sitemap[number]>();

@@ -34,6 +34,7 @@ export default function Footer() {
           <div>
             <h3 className="footer__heading">Categories</h3>
             <div className="footer__links">
+              <Link href="/skills" className="footer__link">AI Skills Library</Link>
               <Link href="/category/ai-tools" className="footer__link">AI Tools</Link>
               <Link href="/models" className="footer__link">Open-Source Models</Link>
               <Link href="/category/dev-tools" className="footer__link">Dev Tools</Link>
