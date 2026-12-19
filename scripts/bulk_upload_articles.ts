@@ -16,11 +16,14 @@
  *        export FIRESTORE_DATABASE_ID=your-database-id
  *
  * Usage:
- *   Dry run (validates schema and prints summary without writing):
+ *   Dry run (default targets the 3 new Top-10 AI Tools articles):
  *     npx --yes tsx scripts/bulk_upload_articles.ts --dry-run
  *
- *   Live upload all 6 trending articles:
- *     npx --yes tsx scripts/bulk_upload_articles.ts
+ *   Upload target dataset (top10x3 | us10 | trending6 | all):
+ *     npx --yes tsx scripts/bulk_upload_articles.ts --dataset=top10x3
+ *     npx --yes tsx scripts/bulk_upload_articles.ts --dataset=us10
+ *     npx --yes tsx scripts/bulk_upload_articles.ts --dataset=trending6
+ *     npx --yes tsx scripts/bulk_upload_articles.ts --dataset=all
  *
  *   Skip overwriting already-published documents (safe re-run):
  *     npx --yes tsx scripts/bulk_upload_articles.ts --skip-existing
@@ -54,24 +57,50 @@ interface RawArticle {
 
 const COLLECTION_NAME = "articles";
 const BATCH_CHUNK_SIZE = 50;
-const DATASET_PATH = path.resolve(process.cwd(), "data", "trending_articles_dec_2026.json");
+const TOP10X3_PATH = path.resolve(process.cwd(), "data", "top_10_tools_articles_dec_2026.json");
+const US10_PATH = path.resolve(process.cwd(), "data", "us_ai_news_dec_2026.json");
+const TRENDING6_PATH = path.resolve(process.cwd(), "data", "trending_articles_dec_2026.json");
+
+type DatasetMode = "top10x3" | "us10" | "trending6" | "all";
 
 function parseArgs(argv: string[]) {
+  const datasetArg = argv.find((arg) => arg.startsWith("--dataset="));
+  const dataset = (datasetArg ? datasetArg.slice("--dataset=".length) : "top10x3") as DatasetMode;
+  if (dataset !== "top10x3" && dataset !== "us10" && dataset !== "trending6" && dataset !== "all") {
+    throw new Error(`Invalid --dataset value: "${dataset}" (expected top10x3, us10, trending6, or all)`);
+  }
   return {
     dryRun: argv.includes("--dry-run"),
     skipExisting: argv.includes("--skip-existing"),
+    dataset,
   };
 }
 
-function loadArticles(): RawArticle[] {
-  if (!fs.existsSync(DATASET_PATH)) {
-    throw new Error(`Dataset not found at ${DATASET_PATH}`);
+function readJsonArray(filePath: string): RawArticle[] {
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`Dataset not found at ${filePath}`);
   }
-  const parsed = JSON.parse(fs.readFileSync(DATASET_PATH, "utf-8"));
+  const parsed = JSON.parse(fs.readFileSync(filePath, "utf-8"));
   if (!Array.isArray(parsed) || parsed.length === 0) {
-    throw new Error(`Dataset at ${DATASET_PATH} must be a non-empty JSON array`);
+    throw new Error(`Dataset at ${filePath} must be a non-empty JSON array`);
   }
   return parsed as RawArticle[];
+}
+
+function loadArticles(dataset: DatasetMode): { articles: RawArticle[]; label: string } {
+  if (dataset === "top10x3") {
+    return { articles: readJsonArray(TOP10X3_PATH), label: "data/top_10_tools_articles_dec_2026.json" };
+  }
+  if (dataset === "us10") {
+    return { articles: readJsonArray(US10_PATH), label: "data/us_ai_news_dec_2026.json" };
+  }
+  if (dataset === "trending6") {
+    return { articles: readJsonArray(TRENDING6_PATH), label: "data/trending_articles_dec_2026.json" };
+  }
+  return {
+    articles: [...readJsonArray(TOP10X3_PATH), ...readJsonArray(US10_PATH), ...readJsonArray(TRENDING6_PATH)],
+    label: "data/top_10_tools_articles_dec_2026.json + data/us_ai_news_dec_2026.json + data/trending_articles_dec_2026.json",
+  };
 }
 
 function validateArticle(article: RawArticle, index: number): void {
@@ -130,8 +159,8 @@ async function initAdminFirestore() {
 }
 
 async function main() {
-  const { dryRun, skipExisting } = parseArgs(process.argv.slice(2));
-  const articles = loadArticles();
+  const { dryRun, skipExisting, dataset } = parseArgs(process.argv.slice(2));
+  const { articles, label } = loadArticles(dataset);
 
   const seenIds = new Set<string>();
   for (let i = 0; i < articles.length; i++) {
@@ -143,7 +172,7 @@ async function main() {
     seenIds.add(article.id);
   }
 
-  console.log(`Validated ${articles.length} article(s) from data/trending_articles_dec_2026.json.`);
+  console.log(`Validated ${articles.length} article(s) [dataset=${dataset}] from ${label}.`);
 
   if (dryRun) {
     for (const a of articles) {

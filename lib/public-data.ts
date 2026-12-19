@@ -2,9 +2,13 @@ import { db } from './firebase';
 import { collection, getDocs, doc, getDoc, query, orderBy } from 'firebase/firestore';
 import { ARTICLES, TOOLS, NEWS, CATEGORIES } from './data';
 import trendingArticlesDec2026 from '../data/trending_articles_dec_2026.json';
+import usAiNewsDec2026 from '../data/us_ai_news_dec_2026.json';
+import top10ToolsDec2026 from '../data/top_10_tools_articles_dec_2026.json';
 import { ArticleItem, ToolItem, NewsItem } from './admin-store';
 
 const STATIC_ARTICLES = [
+  ...(top10ToolsDec2026 as unknown as ArticleItem[]),
+  ...(usAiNewsDec2026 as unknown as ArticleItem[]),
   ...(trendingArticlesDec2026 as unknown as ArticleItem[]),
   ...(ARTICLES as unknown as ArticleItem[]),
 ];
@@ -72,6 +76,8 @@ const SEO_OPTIMIZED_SLUGS = new Set([
   'webassembly-is-it-replacing-javascript',
   'why-rust-loved-programming-language',
   ...(trendingArticlesDec2026 as Array<{ id: string }>).map((a) => a.id),
+  ...(usAiNewsDec2026 as Array<{ id: string }>).map((a) => a.id),
+  ...(top10ToolsDec2026 as Array<{ id: string }>).map((a) => a.id),
 ]);
 
 // Consolidated duplicate slugs permanently 301-redirected in next.config.ts
