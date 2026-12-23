@@ -69,6 +69,10 @@ export async function generateMetadata({
     description: metaDescription,
     keywords: [
       skill.title,
+      skill.slug.replace(/-/g, ' '),
+      `${skill.title} SKILL.md`,
+      'SKILL.md template',
+      'AI agent skill',
       `free ${skill.category.toLowerCase()} AI prompt`,
       'copy paste AI skill',
       ...skill.target_tools.map((t) => `${t} skill prompt`),

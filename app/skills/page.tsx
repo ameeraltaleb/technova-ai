@@ -11,41 +11,45 @@ const COVER_IMAGE_PATH = '/images/ai-skill-cover.jpg';
 const COVER_IMAGE_URL = `${SITE_URL}${COVER_IMAGE_PATH}`;
 
 export const metadata: Metadata = {
-  title: 'Free AI Skills Library — Copy & Paste Ready Prompts',
+  title: '350+ Free AI Skills & SKILL.md Library — Claude Code, Cursor & Gemini',
   description:
-    'Discover free, copy-paste AI Skills with customizable placeholders for Gemini, Claude, ChatGPT, and Antigravity. Zero downloads required.',
+    'Browse 350+ free, copy-ready AI Skills & SKILL.md workflows for Claude Code, Cursor, Codex, Gemini, ChatGPT, and Antigravity—zero downloads required.',
   keywords: [
     'free AI skills',
+    'SKILL.md library',
+    'Claude Code skills',
+    'Cursor skills rules',
+    'Codex CLI skills',
+    'most downloaded AI agent skills',
     'copy paste AI prompts',
     'Gemini system prompts',
-    'Claude skills library',
-    'Antigravity AI skills',
     'ChatGPT prompt templates',
-    'coding AI prompts',
-    'SEO AI prompts',
+    'Antigravity AI skills',
+    'coding AI skills',
+    'SEO AI skills',
   ],
   alternates: buildAlternates('/skills'),
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/skills`,
     siteName: 'TechNova AI',
-    title: 'Free AI Skills Library — Copy & Paste Ready Prompts | TechNova AI',
+    title: '350+ Free AI Skills & SKILL.md Library | TechNova AI',
     description:
-      'Browse structured, ready-to-paste AI Skills with customizable placeholders for Gemini, Claude, ChatGPT, and Antigravity.',
+      'Copy 350+ vetted AI Skills & SKILL.md templates with customizable placeholders for Claude Code, Cursor, Codex, Gemini, ChatGPT, and Antigravity.',
     images: [
       {
         url: COVER_IMAGE_URL,
         width: 1200,
         height: 630,
-        alt: 'TechNova AI Skills Library Cover',
+        alt: 'TechNova AI 350+ Skills Library Cover',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Free AI Skills Library — Copy & Paste Ready Prompts | TechNova AI',
+    title: '350+ Free AI Skills & SKILL.md Library | TechNova AI',
     description:
-      'Copy structured AI Skills with customizable placeholders for Gemini, Claude, ChatGPT, and Antigravity—free with zero downloads.',
+      'Copy 350+ structured AI Skills & SKILL.md prompts for Claude Code, Cursor, Codex, Gemini, ChatGPT, and Antigravity—free with zero installs.',
     images: [COVER_IMAGE_URL],
   },
 };
@@ -60,9 +64,9 @@ export default async function SkillsCatalogPage() {
         '@type': 'CollectionPage',
         '@id': `${SITE_URL}/skills#collection`,
         url: `${SITE_URL}/skills`,
-        name: 'TechNova AI Skills Library',
+        name: 'TechNova AI Skills & SKILL.md Library (350+ Free Workflows)',
         description:
-          'A curated library of free, structured, copy-and-paste AI Skills with customizable placeholders for Gemini, Claude, ChatGPT, and Antigravity.',
+          'A curated library of 350+ free, structured, copy-and-paste AI Skills and SKILL.md workflows with customizable placeholders for Claude Code, Cursor, Codex, Gemini, ChatGPT, and Antigravity.',
         isPartOf: {
           '@type': 'WebSite',
           '@id': `${SITE_URL}/#website`,

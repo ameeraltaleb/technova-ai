@@ -100,7 +100,7 @@ export default function SkillsCatalogClient({ initialSkills }: SkillsCatalogClie
             type="search"
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search 300+ skills by task, workflow, or AI tool (e.g. Firebase, SEO, SQL, n8n, UX)..."
+            placeholder="Search 350+ skills by task, SKILL.md workflow, or AI tool (e.g. Claude Code, Cursor, Remotion, Supabase, SEO)..."
             aria-label="Search AI skills"
             className="skills-search-box__input"
           />
