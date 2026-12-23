@@ -53,8 +53,11 @@ export default function ContactPage() {
       } else {
         setStatusMsg({ text: data.error || 'Failed to submit message. Please try again.', ok: false });
       }
-    } catch (err: any) {
-      setStatusMsg({ text: 'Network error: ' + (err.message || 'Please try again later.'), ok: false });
+    } catch (err: unknown) {
+      setStatusMsg({
+        text: 'Network error: ' + (err instanceof Error ? err.message : 'Please try again later.'),
+        ok: false,
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -93,7 +96,7 @@ export default function ContactPage() {
           >
             {/* Direct Contact Cards & Info */}
             <div>
-              <div className="section__label">// Direct Channels</div>
+              <div className="section__label">{'// Direct Channels'}</div>
               <h2 className="section__title" style={{ marginBottom: 'var(--space-4)', fontSize: '1.75rem' }}>
                 We Are Here to Help
               </h2>

@@ -7,8 +7,6 @@ import {
   getDoc,
   setDoc,
   deleteDoc,
-  query,
-  orderBy,
   serverTimestamp,
   deleteField,
 } from 'firebase/firestore';
@@ -49,10 +47,10 @@ export const FirebaseService = {
         throw new Error('Article ID is required to save article.');
       }
       const docRef = doc(db, 'articles', article.id);
-      const rawPayload: Record<string, any> = {
+      const rawPayload: Record<string, unknown> = {
         ...article,
         updatedAt: serverTimestamp(),
-        createdAt: (article as any).createdAt || serverTimestamp(),
+        createdAt: article.createdAt || serverTimestamp(),
       };
       // If article is explicitly published, ensure any scheduled timestamp is cleanly removed from Firestore
       if (article.status === 'published' && !article.scheduledFor) {

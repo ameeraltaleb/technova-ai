@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ToolItem } from '@/lib/admin-store';
 import { CATEGORIES } from '@/lib/data';
 
@@ -17,42 +17,16 @@ export default function ToolModal({
   onSave,
   initialTool,
 }: ToolModalProps) {
-  const [name, setName] = useState('');
-  const [id, setId] = useState('');
-  const [description, setDescription] = useState('');
-  const [url, setUrl] = useState('');
-  const [affiliateUrl, setAffiliateUrl] = useState('');
-  const [category, setCategory] = useState('ai-tools');
-  const [pricing, setPricing] = useState('Freemium');
-  const [rating, setRating] = useState(4.8);
-  const [icon, setIcon] = useState('⚡');
-  const [isSponsored, setIsSponsored] = useState(false);
-
-  useEffect(() => {
-    if (initialTool) {
-      setName(initialTool.name || '');
-      setId(initialTool.id || '');
-      setDescription(initialTool.description || '');
-      setUrl(initialTool.url || '');
-      setAffiliateUrl(initialTool.affiliateUrl || '');
-      setCategory(initialTool.category || 'ai-tools');
-      setPricing(initialTool.pricing || 'Freemium');
-      setRating(initialTool.rating || 4.8);
-      setIcon(initialTool.icon || '⚡');
-      setIsSponsored(!!initialTool.isSponsored);
-    } else {
-      setName('');
-      setId('');
-      setDescription('');
-      setUrl('');
-      setAffiliateUrl('');
-      setCategory('ai-tools');
-      setPricing('Freemium');
-      setRating(4.8);
-      setIcon('⚡');
-      setIsSponsored(false);
-    }
-  }, [initialTool, isOpen]);
+  const [name, setName] = useState(initialTool?.name || '');
+  const [id, setId] = useState(initialTool?.id || '');
+  const [description, setDescription] = useState(initialTool?.description || '');
+  const [url, setUrl] = useState(initialTool?.url || '');
+  const [affiliateUrl, setAffiliateUrl] = useState(initialTool?.affiliateUrl || '');
+  const [category, setCategory] = useState(initialTool?.category || 'ai-tools');
+  const [pricing, setPricing] = useState(initialTool?.pricing || 'Freemium');
+  const [rating, setRating] = useState(initialTool?.rating || 4.8);
+  const [icon, setIcon] = useState(initialTool?.icon || '⚡');
+  const [isSponsored] = useState(Boolean(initialTool?.isSponsored));
 
   if (!isOpen) return null;
 

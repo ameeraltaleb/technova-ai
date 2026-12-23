@@ -62,7 +62,8 @@ async function runCron(token?: string) {
   }
 
   const result = await autoPublishDueArticles(token);
-  if (result.success && (result as any).publishedCount > 0 && revalidated.length === 0) {
+  const publishedCount = 'publishedCount' in result && typeof result.publishedCount === 'number' ? result.publishedCount : 0;
+  if (result.success && publishedCount > 0 && revalidated.length === 0) {
     revalidatePath('/', 'layout');
   }
   if (revalidated.length > 0) {
@@ -82,9 +83,10 @@ export async function GET(req: Request) {
     const token = searchParams.get('token') || undefined;
     const result = await runCron(token);
     return NextResponse.json(result, { status: result.success ? 200 : 500 });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Auto-publish cron failed';
     return NextResponse.json(
-      { success: false, error: error.message || 'Auto-publish cron failed' },
+      { success: false, error: message },
       { status: 500 }
     );
   }
@@ -101,9 +103,10 @@ export async function POST(req: Request) {
     }
     const result = await runCron(token);
     return NextResponse.json(result, { status: result.success ? 200 : 500 });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Auto-publish cron failed';
     return NextResponse.json(
-      { success: false, error: error.message || 'Auto-publish cron failed' },
+      { success: false, error: message },
       { status: 500 }
     );
   }

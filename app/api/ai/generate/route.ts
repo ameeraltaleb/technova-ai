@@ -13,12 +13,12 @@ const GEMINI_MODELS = [
 ];
 
 async function callGemini(prompt: string, apiKey: string, jsonMode = false) {
-  let lastError: any = null;
+  let lastError: unknown = null;
 
   for (const model of GEMINI_MODELS) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-      const generationConfig: Record<string, any> = {
+      const generationConfig: Record<string, unknown> = {
         temperature: 0.7,
         topP: 0.95,
       };
@@ -58,7 +58,7 @@ async function callGemini(prompt: string, apiKey: string, jsonMode = false) {
   throw lastError || new Error('All Gemini models failed to respond.');
 }
 
-function extractJSON(text: string): any {
+function extractJSON(text: string): Record<string, unknown> {
   let clean = text.trim();
   if (clean.startsWith('```json')) {
     clean = clean.replace(/^```json\s*/i, '').replace(/```\s*$/, '');
@@ -343,10 +343,11 @@ Return ONLY a JSON object:
     }
 
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Gemini API Error:', error);
+    const message = error instanceof Error ? error.message : 'Failed to process AI generation request';
     return NextResponse.json(
-      { error: error?.message || 'Failed to process AI generation request' },
+      { error: message },
       { status: 500 }
     );
   }

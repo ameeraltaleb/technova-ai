@@ -142,25 +142,26 @@ export default function AdminPage() {
         if (firebaseUser.email) {
           setUserEmail(firebaseUser.email);
         }
+        // 3. Fast initial render from local cache once authenticated
+        setArticles(AdminStore.getArticles());
+        setTools(AdminStore.getTools());
+        setNews(AdminStore.getNews());
+        setSubmissions(AdminStore.getSubmissions());
+        setMessages(AdminStore.getMessages());
+        setSubscribers(AdminStore.getSubscribers());
+        setSettings(AdminStore.getSettings());
+        setFirebaseConfig(AdminStore.getFirebaseConfig());
         setIsLoaded(true);
+
+        // 4. Fetch live data from Firebase to guarantee cross-device sync (e.g. Mobile <-> Laptop)
+        void syncLiveData();
       }
     });
 
-    // 3. Fast initial render from local cache
-    setArticles(AdminStore.getArticles());
-    setTools(AdminStore.getTools());
-    setNews(AdminStore.getNews());
-    setSubmissions(AdminStore.getSubmissions());
-    setMessages(AdminStore.getMessages());
-    setSubscribers(AdminStore.getSubscribers());
-    setSettings(AdminStore.getSettings());
-    setFirebaseConfig(AdminStore.getFirebaseConfig());
     if (typeof window !== 'undefined') {
-      (window as any).syncToFirestore = () => AdminStore.syncToFirestore();
+      (window as Window & { syncToFirestore?: typeof AdminStore.syncToFirestore }).syncToFirestore = () =>
+        AdminStore.syncToFirestore();
     }
-
-    // 4. Fetch live data from Firebase to guarantee cross-device sync (e.g. Mobile <-> Laptop)
-    syncLiveData();
 
     // 5. Trigger automated check for scheduled articles due for Buffer publishing
     fetch('/api/cron/publish', { method: 'POST' }).catch(() => {});
@@ -491,28 +492,37 @@ export default function AdminPage() {
       </div>
 
       {/* Article Modal */}
-      <ArticleModal
-        isOpen={articleModalOpen}
-        onClose={() => setArticleModalOpen(false)}
-        onSave={handleSaveArticle}
-        initialArticle={editingArticle}
-      />
+      {articleModalOpen && (
+        <ArticleModal
+          key={editingArticle?.id ?? 'new-article'}
+          isOpen={articleModalOpen}
+          onClose={() => setArticleModalOpen(false)}
+          onSave={handleSaveArticle}
+          initialArticle={editingArticle}
+        />
+      )}
 
       {/* Tool Modal */}
-      <ToolModal
-        isOpen={toolModalOpen}
-        onClose={() => setToolModalOpen(false)}
-        onSave={handleSaveTool}
-        initialTool={editingTool}
-      />
+      {toolModalOpen && (
+        <ToolModal
+          key={editingTool?.id ?? 'new-tool'}
+          isOpen={toolModalOpen}
+          onClose={() => setToolModalOpen(false)}
+          onSave={handleSaveTool}
+          initialTool={editingTool}
+        />
+      )}
 
       {/* News Modal */}
-      <NewsModal
-        isOpen={newsModalOpen}
-        onClose={() => setNewsModalOpen(false)}
-        onSave={handleSaveNews}
-        initialNews={editingNews}
-      />
+      {newsModalOpen && (
+        <NewsModal
+          key={editingNews?.id ?? 'new-news'}
+          isOpen={newsModalOpen}
+          onClose={() => setNewsModalOpen(false)}
+          onSave={handleSaveNews}
+          initialNews={editingNews}
+        />
+      )}
     </div>
   );
 }

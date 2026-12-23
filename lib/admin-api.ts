@@ -4,7 +4,7 @@ import { auth } from '@/lib/firebase';
  * Securely calls the internal AI generation endpoint by attaching the authenticated
  * admin's Firebase ID token in the Authorization header.
  */
-export async function callAdminAiApi(body: Record<string, any>): Promise<Response> {
+export async function callAdminAiApi(body: Record<string, unknown>): Promise<Response> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };

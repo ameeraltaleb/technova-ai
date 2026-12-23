@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArticleItem, AdminStore, ArticleStatus } from '@/lib/admin-store';
+import { ArticleItem, AdminStore } from '@/lib/admin-store';
 import { CATEGORIES } from '@/lib/data';
 
 interface ArticlesTabProps {
@@ -74,8 +74,8 @@ export default function ArticlesTab({
       } else {
         setShareMsg({ id: art.id, text: `❌ ${data.error || 'فشل النشر'}`, ok: false });
       }
-    } catch (e: any) {
-      setShareMsg({ id: art.id, text: `❌ خطأ بالشبكة: ${e.message}`, ok: false });
+    } catch (e: unknown) {
+      setShareMsg({ id: art.id, text: `❌ خطأ بالشبكة: ${e instanceof Error ? e.message : String(e)}`, ok: false });
     } finally {
       setSharingId(null);
       setTimeout(() => setShareMsg(null), 6000);

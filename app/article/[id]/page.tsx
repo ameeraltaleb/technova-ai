@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     notFound();
   }
 
-  const rawImage = getArticleImage(article as any);
+  const rawImage = getArticleImage(article);
   const absImage = rawImage && rawImage.startsWith('/') ? `https://www.technova-ai.online${rawImage}` : rawImage;
   const discoverImage = absImage ? getOptimizedImageUrl(absImage, 1200, 675) : '';
   const articleUrl = `https://www.technova-ai.online/article/${article.id}`;
@@ -104,7 +104,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
 
   const articleUrl = `https://www.technova-ai.online/article/${article.id}`;
   const allArticles = await getLiveArticles();
-  const articleImage = getArticleImage(article as any);
+  const articleImage = getArticleImage(article);
   const compiledContent = renderMarkdownToHtml(article.content);
   const toc = parseTOC(compiledContent);
   const contentWithIds = injectHeadingIds(compiledContent);
@@ -579,7 +579,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
           <div className="container">
             <div className="section__header">
               <div>
-                <div className="section__label">// More in {categoryName}</div>
+                <div className="section__label">{`// More in ${categoryName}`}</div>
                 <h2 className="section__title">Related Articles</h2>
               </div>
               <Link href={`/category/${article.category}`} className="section__link">View All →</Link>

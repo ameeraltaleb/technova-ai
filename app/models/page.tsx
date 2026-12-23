@@ -456,7 +456,7 @@ export default async function ModelsPage() {
           <section id="local-guide" className="models-local-guide" style={{ marginTop: 'var(--space-12)' }}>
             <div className="section__header" style={{ marginBottom: 'var(--space-6)' }}>
               <div>
-                <div className="section__label">// Practical Engineering Guide</div>
+                <div className="section__label">{'// Practical Engineering Guide'}</div>
                 <h2 className="section__title" style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2rem)' }}>
                   How to Run These AI Models Locally to Unlock Their Full Power
                 </h2>
@@ -548,7 +548,7 @@ export default async function ModelsPage() {
           <section className="models-related-articles" style={{ marginTop: 'var(--space-8)', marginBottom: 'var(--space-12)' }}>
             <div className="section__header" style={{ marginBottom: 'var(--space-6)' }}>
               <div>
-                <div className="section__label">// From Our Blog &amp; Tech Guides</div>
+                <div className="section__label">{'// From Our Blog & Tech Guides'}</div>
                 <h2 className="section__title" style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2rem)' }}>
                   Related Articles &amp; Practical Guides
                 </h2>

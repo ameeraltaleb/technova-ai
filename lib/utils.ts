@@ -429,8 +429,8 @@ export function removeUndefined<T>(data: T): T {
       return data;
     }
 
-    const cleaned: Record<string, any> = {};
-    for (const [key, value] of Object.entries(data as Record<string, any>)) {
+    const cleaned: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
       if (value !== undefined) {
         cleaned[key] = removeUndefined(value);
       }

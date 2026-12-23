@@ -102,16 +102,19 @@ export async function getBufferChannels(customToken?: string): Promise<{
       };
     }
 
-    const channels: BufferChannel[] = rawChannels.map((c: any) => ({
-      id: c.id,
-      name: c.name || c.service,
-      service: c.service,
-      avatar: c.avatar || '',
-    }));
+    const channels: BufferChannel[] = rawChannels.map(
+      (c: { id: string; name?: string; service: string; avatar?: string }) => ({
+        id: c.id,
+        name: c.name || c.service,
+        service: c.service,
+        avatar: c.avatar || '',
+      })
+    );
 
     return { success: true, channels };
-  } catch (err: any) {
-    return { success: false, error: err.message || 'Failed to reach Buffer API' };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed to reach Buffer API';
+    return { success: false, error: message };
   }
 }
 
@@ -165,7 +168,7 @@ export async function publishToChannel(
   const excerpt = meta?.excerpt;
   const imageUrl = meta?.imageUrl;
 
-  const input: Record<string, any> = {
+  const input: Record<string, unknown> = {
     channelId,
     text,
     mode: isNow ? 'shareNow' : 'addToQueue',
@@ -176,7 +179,7 @@ export async function publishToChannel(
 
   // Service-specific formatting
   if (service === 'facebook') {
-    const facebookMeta: Record<string, any> = { type: 'post' };
+    const facebookMeta: Record<string, unknown> = { type: 'post' };
     if (link) {
       const fbUrl = link.includes('?') ? `${link}&fb_v=${Date.now()}` : `${link}?fb_v=${Date.now()}`;
       facebookMeta.linkAttachment = {
@@ -300,8 +303,9 @@ export async function publishArticleToBuffer(
           imageUrl,
         });
         return { channel: c.name, service: c.service, ...res };
-      } catch (err: any) {
-        return { channel: c.name, service: c.service, success: false, error: err.message };
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Channel publishing error';
+        return { channel: c.name, service: c.service, success: false, error: message };
       }
     })
   );
@@ -382,7 +386,9 @@ export async function autoPublishDueArticles(customToken?: string) {
           id: art.id,
           title: art.title,
           status: 'shared',
-          channels: (pubRes.results || []).map((r: any) => `${r.service}: ${r.success ? 'OK' : r.error}`),
+          channels: (pubRes.results || []).map(
+            (r) => `${r.service}: ${r.success ? 'OK' : ('error' in r ? r.error : 'Failed')}`
+          ),
         });
       } else {
         publishedResults.push({
@@ -392,12 +398,13 @@ export async function autoPublishDueArticles(customToken?: string) {
           error: pubRes.error || 'Channel publishing failed',
         });
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unexpected publishing error';
       publishedResults.push({
         id: art.id,
         title: art.title,
         status: 'error',
-        error: err.message,
+        error: message,
       });
     }
   }

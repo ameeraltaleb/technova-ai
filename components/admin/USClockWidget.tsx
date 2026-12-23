@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 
 export default function USClockWidget() {
-  const [mounted, setMounted] = useState(false);
   const [timeData, setTimeData] = useState<{
     nyTime: string;
     nyHour: number;
@@ -15,8 +14,6 @@ export default function USClockWidget() {
   } | null>(null);
 
   useEffect(() => {
-    setMounted(true);
-
     const updateClock = () => {
       const now = new Date();
 
@@ -67,12 +64,15 @@ export default function USClockWidget() {
       });
     };
 
-    updateClock();
+    const initialTimer = setTimeout(updateClock, 0);
     const interval = setInterval(updateClock, 1000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(interval);
+    };
   }, []);
 
-  if (!mounted || !timeData) {
+  if (!timeData) {
     return (
       <div
         style={{

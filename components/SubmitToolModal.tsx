@@ -135,7 +135,7 @@ export default function SubmitToolModal({ isOpen, onClose }: SubmitToolModalProp
           <>
             <div style={{ marginBottom: 'var(--space-4)' }}>
               <div style={{ display: 'inline-block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--color-primary-light)', marginBottom: '4px' }}>
-                // Suggest an AI Tool
+                {'// Suggest an AI Tool'}
               </div>
               <h2 style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
                 Submit a Tool for Editorial Review

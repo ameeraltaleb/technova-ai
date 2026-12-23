@@ -132,7 +132,7 @@ export default async function AllCategoriesPage({
           <div className="container">
             <div className="section__header" style={{ marginBottom: 'var(--space-6)' }}>
               <div>
-                <div className="section__label">// Browse by Topic</div>
+                <div className="section__label">{'// Browse by Topic'}</div>
                 <h2 className="section__title"> Core Technology Categories</h2>
               </div>
             </div>

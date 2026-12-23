@@ -17,7 +17,7 @@ export default function ModelRunModal({ model, isOpen, onClose }: ModelRunModalP
 
   // Clean identifier for Ollama (e.g. meta-llama/Llama-3-8B -> llama3:8b)
   const cleanId = model.id.toLowerCase();
-  let ollamaName = cleanId.includes('llama-3') ? 'llama3' : cleanId.includes('mistral') ? 'mistral' : cleanId.includes('qwen') ? 'qwen2.5' : cleanId.includes('deepseek') ? 'deepseek-r1' : cleanId.split('/')[1] || cleanId;
+  const ollamaName = cleanId.includes('llama-3') ? 'llama3' : cleanId.includes('mistral') ? 'mistral' : cleanId.includes('qwen') ? 'qwen2.5' : cleanId.includes('deepseek') ? 'deepseek-r1' : cleanId.split('/')[1] || cleanId;
 
   const ollamaSnippet = `# 1. Download and run locally via Ollama CLI
 ollama run ${ollamaName}

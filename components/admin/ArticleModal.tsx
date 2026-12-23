@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ArticleItem, ArticleStatus, AdminStore } from '@/lib/admin-store';
 import { CATEGORIES } from '@/lib/data';
 import { callAdminAiApi } from '@/lib/admin-api';
@@ -20,25 +20,25 @@ export default function ArticleModal({
   initialArticle,
 }: ArticleModalProps) {
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
-  const [title, setTitle] = useState('');
-  const [slug, setSlug] = useState('');
-  const [excerpt, setExcerpt] = useState('');
-  const [category, setCategory] = useState('ai-tools');
-  const [authorName, setAuthorName] = useState('TechNova AI Team');
-  const [rating, setRating] = useState(4.8);
-  const [readTime, setReadTime] = useState('8 min read');
-  const [featured, setFeatured] = useState(false);
-  const [status, setStatus] = useState<ArticleStatus>('published');
-  const [scheduledFor, setScheduledFor] = useState('');
-  const [tags, setTags] = useState('AI, Tools, Review');
-  const [image, setImage] = useState('');
-  const [affiliateUrl, setAffiliateUrl] = useState('');
-  const [isSponsored, setIsSponsored] = useState(false);
-  const [sponsorName, setSponsorName] = useState('');
-  const [sponsorUrl, setSponsorUrl] = useState('');
-  const [prosText, setProsText] = useState('');
-  const [consText, setConsText] = useState('');
-  const [content, setContent] = useState('');
+  const [title, setTitle] = useState(initialArticle?.title || '');
+  const [slug, setSlug] = useState(initialArticle?.id || '');
+  const [excerpt, setExcerpt] = useState(initialArticle?.excerpt || '');
+  const [category, setCategory] = useState(initialArticle?.category || 'ai-tools');
+  const [authorName, setAuthorName] = useState(initialArticle?.author?.name || 'TechNova AI Team');
+  const [rating, setRating] = useState(initialArticle?.rating || 4.8);
+  const [readTime, setReadTime] = useState(initialArticle?.readTime || '6 min read');
+  const [featured, setFeatured] = useState(Boolean(initialArticle?.featured));
+  const [status, setStatus] = useState<ArticleStatus>(initialArticle?.status || 'published');
+  const [scheduledFor, setScheduledFor] = useState(initialArticle?.scheduledFor || '');
+  const [tags, setTags] = useState(initialArticle ? (initialArticle.tags || []).join(', ') : '');
+  const [image, setImage] = useState(initialArticle?.image || '');
+  const [affiliateUrl, setAffiliateUrl] = useState(initialArticle?.affiliateUrl || '');
+  const [isSponsored] = useState(Boolean(initialArticle?.isSponsored));
+  const [sponsorName, setSponsorName] = useState(initialArticle?.sponsorName || '');
+  const [sponsorUrl, setSponsorUrl] = useState(initialArticle?.sponsorUrl || '');
+  const [prosText, setProsText] = useState(initialArticle ? (initialArticle.pros || []).join('\n') : '');
+  const [consText, setConsText] = useState(initialArticle ? (initialArticle.cons || []).join('\n') : '');
+  const [content, setContent] = useState(initialArticle?.content || '');
 
   // Save & Readiness State
   const [isSaving, setIsSaving] = useState(false);
@@ -48,64 +48,12 @@ export default function ArticleModal({
   const [shareToBuffer, setShareToBuffer] = useState(true);
   const [bufferPublishStatus, setBufferPublishStatus] = useState<string | null>(null);
 
-
   // AI Assistant States
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiLanguage, setAiLanguage] = useState<'ar' | 'en'>('ar');
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [aiStatusMsg, setAiStatusMsg] = useState('');
   const [activeAiHelper, setActiveAiHelper] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (initialArticle) {
-      setTitle(initialArticle.title || '');
-      setSlug(initialArticle.id || '');
-      setExcerpt(initialArticle.excerpt || '');
-      setCategory(initialArticle.category || 'ai-tools');
-      setAuthorName(initialArticle.author?.name || 'TechNova AI Team');
-      setRating(initialArticle.rating || 4.8);
-      setReadTime(initialArticle.readTime || '8 min read');
-      setFeatured(!!initialArticle.featured);
-      setStatus(initialArticle.status || 'published');
-      setScheduledFor(initialArticle.scheduledFor || '');
-      setTags((initialArticle.tags || []).join(', '));
-      setImage(initialArticle.image || '');
-      setAffiliateUrl(initialArticle.affiliateUrl || '');
-      setIsSponsored(Boolean(initialArticle.isSponsored));
-      setSponsorName(initialArticle.sponsorName || '');
-      setSponsorUrl(initialArticle.sponsorUrl || '');
-      setProsText((initialArticle.pros || []).join('\n'));
-      setConsText((initialArticle.cons || []).join('\n'));
-      setContent(initialArticle.content || '');
-    } else {
-      // New article defaults: clean and empty
-      setTitle('');
-      setSlug('');
-      setExcerpt('');
-      setCategory('ai-tools');
-      setAuthorName('TechNova AI Team');
-      setRating(4.8);
-      setReadTime('6 min read');
-      setFeatured(false);
-      setStatus('published');
-      setScheduledFor('');
-      setIsSponsored(false);
-      setSponsorName('');
-      setSponsorUrl('');
-      setTags('');
-      setImage('');
-      setAffiliateUrl('');
-      setProsText('');
-      setConsText('');
-      setContent('');
-    }
-    setAiPrompt('');
-    setAiStatusMsg('');
-    setIsAiLoading(false);
-    setIsSaving(false);
-    setSavedReadyId(null);
-    setSaveError(null);
-  }, [initialArticle, isOpen]);
 
   const handleGenerateFullArticle = async () => {
     if (!aiPrompt.trim()) {
@@ -151,8 +99,8 @@ export default function ArticleModal({
 
       setAiStatusMsg('✨ تم توليد المقال وتعبئة جميع الحقول مع صورة الغلاف بنجاح!');
       setTimeout(() => setAiStatusMsg(''), 4000);
-    } catch (err: any) {
-      alert('خطأ أثناء التوليد: ' + err.message);
+    } catch (err: unknown) {
+      alert('خطأ أثناء التوليد: ' + (err instanceof Error ? err.message : String(err)));
       setAiStatusMsg('');
     } finally {
       setIsAiLoading(false);
@@ -179,8 +127,8 @@ export default function ArticleModal({
       if (data.success && data.data?.excerpt) {
         setExcerpt(data.data.excerpt);
       }
-    } catch (e: any) {
-      alert('خطأ: ' + e.message);
+    } catch (e: unknown) {
+      alert('خطأ: ' + (e instanceof Error ? e.message : String(e)));
     } finally {
       setActiveAiHelper(null);
     }
@@ -202,8 +150,8 @@ export default function ArticleModal({
         if (Array.isArray(data.data.pros)) setProsText(data.data.pros.join('\n'));
         if (Array.isArray(data.data.cons)) setConsText(data.data.cons.join('\n'));
       }
-    } catch (e: any) {
-      alert('خطأ: ' + e.message);
+    } catch (e: unknown) {
+      alert('خطأ: ' + (e instanceof Error ? e.message : String(e)));
     } finally {
       setActiveAiHelper(null);
     }
@@ -225,8 +173,8 @@ export default function ArticleModal({
       if (data.success && Array.isArray(data.data?.tags)) {
         setTags(data.data.tags.join(', '));
       }
-    } catch (e: any) {
-      alert('خطأ: ' + e.message);
+    } catch (e: unknown) {
+      alert('خطأ: ' + (e instanceof Error ? e.message : String(e)));
     } finally {
       setActiveAiHelper(null);
     }
@@ -392,9 +340,9 @@ export default function ArticleModal({
         }
       }
 
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error saving article:', err);
-      setSaveError(err?.message || 'حدث خطأ أثناء حفظ المقال، يرجى المحاولة مرة أخرى.');
+      setSaveError(err instanceof Error ? err.message : 'حدث خطأ أثناء حفظ المقال، يرجى المحاولة مرة أخرى.');
     } finally {
       setIsSaving(false);
     }
@@ -734,7 +682,7 @@ export default function ArticleModal({
                           src={image}
                           alt="Preview"
                           style={{ width: '70px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-                          onError={(e) => { (e.target as any).style.display = 'none'; }}
+                          onError={(e) => { e.currentTarget.style.display = 'none'; }}
                         />
                         <span style={{ fontSize: '0.75rem', color: '#059669', fontWeight: 600 }}>
                           ✓ صورة مخصصة جاهزة للمقال والفيسبوك

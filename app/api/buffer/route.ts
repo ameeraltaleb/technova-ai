@@ -22,9 +22,10 @@ export async function GET(req: Request) {
       success: true,
       profiles: result.channels,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'فشل الاتصال بسيرفر Buffer';
     return NextResponse.json(
-      { success: false, error: err.message || 'فشل الاتصال بسيرفر Buffer' },
+      { success: false, error: message },
       { status: 500 }
     );
   }
@@ -46,8 +47,8 @@ export async function POST(req: Request) {
 
     if (!result.success) {
       const errorDetails = (result.results || [])
-        .filter((r: any) => !r.success)
-        .map((f: any) => `${f.service}: ${f.error || 'فشل'}`)
+        .filter((r) => !r.success)
+        .map((f) => `${f.service}: ${('error' in f && f.error) || 'فشل'}`)
         .join(' | ');
 
       return NextResponse.json(
@@ -61,8 +62,8 @@ export async function POST(req: Request) {
     }
 
     const succeededNames = (result.results || [])
-      .filter((r: any) => r.success)
-      .map((s: any) => `${s.service} (${s.channel})`)
+      .filter((r) => r.success)
+      .map((s) => `${s.service} (${s.channel})`)
       .join('، ');
 
     return NextResponse.json({
@@ -70,9 +71,10 @@ export async function POST(req: Request) {
       message: `تم النشر فورياً بنجاح على ${succeededNames}! 🚀`,
       results: result.results,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'حدث خطأ داخلي أثناء النشر';
     return NextResponse.json(
-      { success: false, error: err.message || 'حدث خطأ داخلي أثناء النشر' },
+      { success: false, error: message },
       { status: 500 }
     );
   }

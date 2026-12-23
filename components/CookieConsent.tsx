@@ -16,10 +16,11 @@ export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const saved = localStorage.getItem(CONSENT_KEY);
       if (!saved) {
-        setVisible(true);
+        timer = setTimeout(() => setVisible(true), 0);
       } else if (saved === 'granted' && typeof window.gtag === 'function') {
         window.gtag('consent', 'update', {
           ad_storage: 'granted',
@@ -31,6 +32,9 @@ export default function CookieConsent() {
     } catch {
       // Ignore storage errors in restricted environments
     }
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   const handleChoice = (choice: 'granted' | 'denied') => {

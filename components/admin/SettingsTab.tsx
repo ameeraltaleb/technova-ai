@@ -55,10 +55,10 @@ export default function SettingsTab({
           msg: `❌ خطأ في الاتصال: ${data.error || 'تأكد من صحة المفتاح'}`,
         });
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setBufferTestResult({
         success: false,
-        msg: `❌ خطأ في الشبكة: ${err.message || 'فشل الاتصال'}`,
+        msg: `❌ خطأ في الشبكة: ${err instanceof Error ? err.message : 'فشل الاتصال'}`,
       });
     } finally {
       setBufferTestLoading(false);
@@ -519,10 +519,15 @@ export default function SettingsTab({
             type="button"
             onClick={async () => {
               try {
-                const res = await (window as any).syncToFirestore?.();
+                const syncFn = (
+                  window as Window & {
+                    syncToFirestore?: () => Promise<{ articles: number; tools: number; news: number }>;
+                  }
+                ).syncToFirestore;
+                const res = await syncFn?.();
                 alert(`✓ Data Sync Successful!\n- Articles synced: ${res?.articles || 50}\n- Tools synced: ${res?.tools || 30}\n- News stories synced: ${res?.news || 15}`);
-              } catch (e: any) {
-                alert(`Sync Note: ${e?.message || 'Initiated sync to Firestore.'}`);
+              } catch (e: unknown) {
+                alert(`Sync Note: ${e instanceof Error ? e.message : 'Initiated sync to Firestore.'}`);
               }
             }}
             className="btn-admin btn-admin-outline"

@@ -110,9 +110,21 @@ export async function getTrendingModels(): Promise<HfModel[]> {
       return FALLBACK_MODELS;
     }
 
-    const sanitized: HfModel[] = data
-      .filter((item: any) => item && typeof item.id === 'string' && !item.private)
-      .map((item: any) => {
+    interface RawHfModelItem {
+      id?: string;
+      private?: boolean;
+      author?: string;
+      likes?: number;
+      downloads?: number;
+      pipeline_tag?: string;
+      tags?: string[];
+      lastModified?: string;
+      createdAt?: string;
+    }
+
+    const sanitized: HfModel[] = (data as RawHfModelItem[])
+      .filter((item): item is RawHfModelItem & { id: string } => Boolean(item && typeof item.id === 'string' && !item.private))
+      .map((item) => {
         const parts = item.id.split('/');
         const author = parts.length > 1 ? parts[0] : item.author || 'community';
         return {

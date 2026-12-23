@@ -89,7 +89,7 @@ export default async function ToolsPage() {
             }}
           >
             <div className="section__label" style={{ marginBottom: '8px' }}>
-              // Editorial Software Evaluation Framework
+              {'// Editorial Software Evaluation Framework'}
             </div>
             <h2
               style={{

@@ -39,20 +39,21 @@ export default function AdminLoginPage() {
       });
 
       router.push('/admin');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Firebase Auth Login Error:', err);
+      const authErr = err as { code?: string; message?: string };
       if (
-        err.code === 'auth/invalid-credential' ||
-        err.code === 'auth/wrong-password' ||
-        err.code === 'auth/user-not-found'
+        authErr.code === 'auth/invalid-credential' ||
+        authErr.code === 'auth/wrong-password' ||
+        authErr.code === 'auth/user-not-found'
       ) {
         setError('البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى التحقق من المستخدم في Firebase Authentication.');
-      } else if (err.code === 'auth/invalid-email') {
+      } else if (authErr.code === 'auth/invalid-email') {
         setError('صيغة البريد الإلكتروني غير صالحة.');
-      } else if (err.code === 'auth/too-many-requests') {
+      } else if (authErr.code === 'auth/too-many-requests') {
         setError('تم حظر المحاولات مؤقتاً لكثرة المحاولات الخاطئة. يرجى المحاولة لاحقاً.');
       } else {
-        setError(err.message || 'فشل التحقق من حساب المدير عبر Firebase.');
+        setError(authErr.message || 'فشل التحقق من حساب المدير عبر Firebase.');
       }
     } finally {
       setLoading(false);

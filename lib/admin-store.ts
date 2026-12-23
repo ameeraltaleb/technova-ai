@@ -5,6 +5,13 @@ import { FirebaseService } from './firebase-service';
 
 export type ArticleStatus = 'published' | 'scheduled' | 'draft';
 
+export type TimestampLike =
+  | string
+  | number
+  | Date
+  | { toMillis?: () => number; seconds?: number; timestampValue?: string }
+  | null;
+
 export interface ArticleItem {
   id: string;
   title: string;
@@ -16,8 +23,8 @@ export interface ArticleItem {
     role?: string;
   };
   date: string;
-  createdAt?: any;
-  updatedAt?: any;
+  createdAt?: TimestampLike;
+  updatedAt?: TimestampLike;
   readTime: string;
   rating: number;
   featured: boolean;

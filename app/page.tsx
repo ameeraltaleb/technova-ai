@@ -217,7 +217,7 @@ export default async function Home() {
         <div className="container">
           <div className="section__header">
             <div>
-              <div className="section__label">// Interactive Engineering Suite</div>
+              <div className="section__label">{'// Interactive Engineering Suite'}</div>
               <h2 className="section__title">Open-Source AI Models &amp; Hardware Hub</h2>
             </div>
             <Link href="/models" className="section__link">
@@ -282,7 +282,7 @@ export default async function Home() {
         <div className="container">
           <div className="section__header">
             <div>
-              <div className="section__label">// Directory</div>
+              <div className="section__label">{'// Directory'}</div>
               <h2 className="section__title">Top AI Tools</h2>
             </div>
             <Link href="/tools" className="section__link">View All Tools →</Link>
@@ -328,7 +328,7 @@ export default async function Home() {
         <div className="container">
           <div className="section__header">
             <div>
-              <div className="section__label">// Breaking</div>
+              <div className="section__label">{'// Breaking'}</div>
               <h2 className="section__title">Trending Tech News</h2>
             </div>
             <Link href="/news" className="section__link">View All News →</Link>
@@ -353,7 +353,7 @@ export default async function Home() {
         <div className="container">
           <div className="section__header">
             <div>
-              <div className="section__label">// Browse by Topic</div>
+              <div className="section__label">{'// Browse by Topic'}</div>
               <h2 className="section__title">Explore Categories</h2>
               <p className="section__subtitle">Find the tools that matter most to you</p>
             </div>
@@ -378,7 +378,7 @@ export default async function Home() {
         <div className="container">
           <div className="section__header">
             <div>
-              <div className="section__label">// Articles Library</div>
+              <div className="section__label">{'// Articles Library'}</div>
               <h2 className="section__title">All Reviews & Guides</h2>
             </div>
             <Link href="/category" className="section__link">Full Directory →</Link>

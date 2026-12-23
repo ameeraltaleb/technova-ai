@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { NewsItem } from '@/lib/admin-store';
 import { callAdminAiApi } from '@/lib/admin-api';
 
@@ -17,42 +17,19 @@ export default function NewsModal({
   onSave,
   initialNews,
 }: NewsModalProps) {
-  const [headline, setHeadline] = useState('');
-  const [id, setId] = useState('');
-  const [source, setSource] = useState('TechNova News');
-  const [category, setCategory] = useState('AI Models');
-  const [content, setContent] = useState('');
-  const [fullContent, setFullContent] = useState('');
-  const [tags, setTags] = useState('AI, Tech');
+  const [headline, setHeadline] = useState(initialNews?.headline || '');
+  const [id, setId] = useState(initialNews?.id || '');
+  const [source, setSource] = useState(initialNews?.source || 'TechNova News');
+  const [category, setCategory] = useState(initialNews?.category || 'AI Models');
+  const [content, setContent] = useState(initialNews?.content || '');
+  const [fullContent, setFullContent] = useState(initialNews?.fullContent || '');
+  const [tags, setTags] = useState(initialNews ? (initialNews.tags || []).join(', ') : 'AI, Emerging Tech');
 
   // AI State
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiLang, setAiLang] = useState<'ar' | 'en'>('ar');
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [aiStatusMsg, setAiStatusMsg] = useState('');
-
-  useEffect(() => {
-    if (initialNews) {
-      setHeadline(initialNews.headline || '');
-      setId(initialNews.id || '');
-      setSource(initialNews.source || 'TechNova News');
-      setCategory(initialNews.category || 'AI Models');
-      setContent(initialNews.content || '');
-      setFullContent(initialNews.fullContent || '');
-      setTags((initialNews.tags || []).join(', '));
-    } else {
-      setHeadline('');
-      setId('');
-      setSource('TechNova News');
-      setCategory('AI Models');
-      setContent('');
-      setFullContent('');
-      setTags('AI, Emerging Tech');
-    }
-    setAiPrompt('');
-    setAiStatusMsg('');
-    setIsAiLoading(false);
-  }, [initialNews, isOpen]);
 
   const handleGenerateNews = async () => {
     if (!aiPrompt.trim()) {
@@ -85,8 +62,8 @@ export default function NewsModal({
 
       setAiStatusMsg('✨ تم توليد الخبر بنجاح!');
       setTimeout(() => setAiStatusMsg(''), 4000);
-    } catch (err: any) {
-      alert('خطأ أثناء التوليد: ' + err.message);
+    } catch (err: unknown) {
+      alert('خطأ أثناء التوليد: ' + (err instanceof Error ? err.message : String(err)));
       setAiStatusMsg('');
     } finally {
       setIsAiLoading(false);

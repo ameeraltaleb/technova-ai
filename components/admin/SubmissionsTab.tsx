@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ToolSubmission, ToolItem } from '@/lib/admin-store';
+import { ToolSubmission } from '@/lib/admin-store';
 
 interface SubmissionsTabProps {
   submissions: ToolSubmission[];
@@ -35,7 +35,7 @@ export default function SubmissionsTab({
           <select
             className="admin-select"
             value={filter}
-            onChange={(e) => setFilter(e.target.value as any)}
+            onChange={(e) => setFilter(e.target.value as 'all' | 'pending' | 'approved' | 'rejected')}
           >
             <option value="all">All Submissions</option>
             <option value="pending">Pending</option>

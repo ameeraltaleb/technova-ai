@@ -233,7 +233,7 @@ export default function ModelsDirectoryClient({ initialModels }: ModelsDirectory
           <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Sort by:</span>
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as any)}
+            onChange={(e) => setSortBy(e.target.value as 'trending' | 'downloads' | 'likes' | 'recent')}
             style={{
               padding: '10px 14px',
               borderRadius: 'var(--radius-lg)',

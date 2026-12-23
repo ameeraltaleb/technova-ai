@@ -9,46 +9,46 @@ interface Preset {
   context: number;
 }
 
+const PARAM_OPTIONS = [
+  { value: 1, label: '1B (Ultra-light, Edge)' },
+  { value: 3, label: '3B (Mobile / Small)' },
+  { value: 7, label: '7B - 8B (Llama 3 / Mistral)' },
+  { value: 14, label: '14B (Qwen / Phi-4)' },
+  { value: 32, label: '32B (Qwen Coder / DeepSeek)' },
+  { value: 70, label: '70B (Enterprise / Flagship)' },
+  { value: 405, label: '405B (Frontier Class)' },
+];
+
+const QUANT_OPTIONS = [
+  { id: 'fp16', label: '16-bit (FP16/BF16 - Unquantized)', bytes: 2.0, loss: 'None (Full Precision)' },
+  { id: 'q8', label: '8-bit (Q8_0 / INT8 - Near Lossless)', bytes: 1.05, loss: '< 0.5% Perplexity Loss' },
+  { id: 'q4', label: '4-bit (Q4_K_M / GGUF - Recommended)', bytes: 0.56, loss: 'Minimal (~1% Loss)' },
+  { id: 'q3', label: '3-bit (Q3_K_M - Ultra Compact)', bytes: 0.45, loss: 'Noticeable for Complex Reasoning' },
+];
+
+const CONTEXT_OPTIONS = [
+  { value: 2048, label: '2K tokens (Short Chat)' },
+  { value: 4096, label: '4K tokens (Standard)' },
+  { value: 8192, label: '8K tokens (Code & Articles)' },
+  { value: 32768, label: '32K tokens (Long Documents)' },
+  { value: 128000, label: '128K tokens (Full Agentic Context)' },
+];
+
+const PRESETS: Preset[] = [
+  { label: 'Llama 3 8B (Consumer 4-bit)', params: 7, quant: 'q4', context: 8192 },
+  { label: 'Mistral 7B (FP16 Full Quality)', params: 7, quant: 'fp16', context: 4096 },
+  { label: 'Qwen 2.5 Coder 32B (Dev Workstation)', params: 32, quant: 'q4', context: 16384 },
+  { label: 'Llama 3.3 70B (High-End GPU)', params: 70, quant: 'q4', context: 8192 },
+];
+
 export default function VramCalculator() {
   const [params, setParams] = useState<number>(7);
   const [quant, setQuant] = useState<string>('q4');
   const [context, setContext] = useState<number>(8192);
 
-  const paramOptions = [
-    { value: 1, label: '1B (Ultra-light, Edge)' },
-    { value: 3, label: '3B (Mobile / Small)' },
-    { value: 7, label: '7B - 8B (Llama 3 / Mistral)' },
-    { value: 14, label: '14B (Qwen / Phi-4)' },
-    { value: 32, label: '32B (Qwen Coder / DeepSeek)' },
-    { value: 70, label: '70B (Enterprise / Flagship)' },
-    { value: 405, label: '405B (Frontier Class)' },
-  ];
-
-  const quantOptions = [
-    { id: 'fp16', label: '16-bit (FP16/BF16 - Unquantized)', bytes: 2.0, loss: 'None (Full Precision)' },
-    { id: 'q8', label: '8-bit (Q8_0 / INT8 - Near Lossless)', bytes: 1.05, loss: '< 0.5% Perplexity Loss' },
-    { id: 'q4', label: '4-bit (Q4_K_M / GGUF - Recommended)', bytes: 0.56, loss: 'Minimal (~1% Loss)' },
-    { id: 'q3', label: '3-bit (Q3_K_M - Ultra Compact)', bytes: 0.45, loss: 'Noticeable for Complex Reasoning' },
-  ];
-
-  const contextOptions = [
-    { value: 2048, label: '2K tokens (Short Chat)' },
-    { value: 4096, label: '4K tokens (Standard)' },
-    { value: 8192, label: '8K tokens (Code & Articles)' },
-    { value: 32768, label: '32K tokens (Long Documents)' },
-    { value: 128000, label: '128K tokens (Full Agentic Context)' },
-  ];
-
-  const presets: Preset[] = [
-    { label: 'Llama 3 8B (Consumer 4-bit)', params: 7, quant: 'q4', context: 8192 },
-    { label: 'Mistral 7B (FP16 Full Quality)', params: 7, quant: 'fp16', context: 4096 },
-    { label: 'Qwen 2.5 Coder 32B (Dev Workstation)', params: 32, quant: 'q4', context: 16384 },
-    { label: 'Llama 3.3 70B (High-End GPU)', params: 70, quant: 'q4', context: 8192 },
-  ];
-
   // Calculation logic
   const calculation = useMemo(() => {
-    const selectedQuant = quantOptions.find((q) => q.id === quant) || quantOptions[2];
+    const selectedQuant = QUANT_OPTIONS.find((q) => q.id === quant) || QUANT_OPTIONS[2];
     const weightVram = params * selectedQuant.bytes;
 
     // Approximate KV Cache VRAM calculation
@@ -133,7 +133,7 @@ export default function VramCalculator() {
 
         {/* Quick Presets */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          {presets.map((preset) => (
+          {PRESETS.map((preset) => (
             <button
               key={preset.label}
               onClick={() => applyPreset(preset)}
@@ -188,7 +188,7 @@ export default function VramCalculator() {
               outline: 'none',
             }}
           >
-            {paramOptions.map((opt) => (
+            {PARAM_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -219,7 +219,7 @@ export default function VramCalculator() {
               outline: 'none',
             }}
           >
-            {quantOptions.map((opt) => (
+            {QUANT_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
                 {opt.label}
               </option>
@@ -250,7 +250,7 @@ export default function VramCalculator() {
               outline: 'none',
             }}
           >
-            {contextOptions.map((opt) => (
+            {CONTEXT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>

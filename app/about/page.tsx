@@ -30,7 +30,7 @@ export default function AboutPage() {
 
             {/* Mission */}
             <div>
-              <div className="section__label">// Our Mission</div>
+              <div className="section__label">{'// Our Mission'}</div>
               <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>Empowering Your Tech Decisions</h2>
               <div style={{ color: 'var(--text-secondary)', lineHeight: 1.8, fontSize: 'var(--fs-md)', display: 'grid', gap: 'var(--space-4)' }}>
                 <p>
@@ -40,14 +40,14 @@ export default function AboutPage() {
                   Every article we publish is based on weeks of real-world testing. We buy our own subscriptions, build real projects, and push tools to their breaking points before giving our verdict. If a product has flaws, we will tell you. If a free alternative outperforms a $50/month subscription, we will tell you that too.
                 </p>
                 <p>
-                  Our mission is to be the most trusted resource for AI tools, developer software, productivity apps, cybersecurity solutions, and everything in between. Whether you're a solo developer choosing your next code editor or a CTO evaluating enterprise platforms, TechNova AI has the analysis you need to make confident decisions.
+                  Our mission is to be the most trusted resource for AI tools, developer software, productivity apps, cybersecurity solutions, and everything in between. Whether you&apos;re a solo developer choosing your next code editor or a CTO evaluating enterprise platforms, TechNova AI has the analysis you need to make confident decisions.
                 </p>
               </div>
             </div>
 
             {/* What We Cover */}
             <div>
-              <div className="section__label">// Coverage</div>
+              <div className="section__label">{'// Coverage'}</div>
               <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>What We Cover</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 'var(--space-4)' }}>
                 {[
@@ -74,7 +74,7 @@ export default function AboutPage() {
 
             {/* Our Approach */}
             <div>
-              <div className="section__label">// Our Approach</div>
+              <div className="section__label">{'// Our Approach'}</div>
               <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>How We Review</h2>
               <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
                 {[
@@ -110,7 +110,7 @@ export default function AboutPage() {
 
             {/* Contact CTA */}
             <div id="contactForm">
-              <div className="section__label">// Get in Touch</div>
+              <div className="section__label">{'// Get in Touch'}</div>
               <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>Contact & Partnerships</h2>
               <div style={{
                 background: 'var(--bg-secondary)',

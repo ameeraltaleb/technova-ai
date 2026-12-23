@@ -1,5 +1,5 @@
 import { db } from './firebase';
-import { collection, getDocs, doc, getDoc, query, orderBy } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
 import { ARTICLES, TOOLS, NEWS, CATEGORIES } from './data';
 import trendingArticlesDec2026 from '../data/trending_articles_dec_2026.json';
 import usAiNewsDec2026 from '../data/us_ai_news_dec_2026.json';
@@ -8,7 +8,7 @@ import specialtySkillsDec2026 from '../data/specialty_skills_articles_dec_2026.j
 import usTrending5Dec2026 from '../data/us_trending_5_dec_2026.json';
 import gscExpansion5Dec2026 from '../data/gsc_expansion_5_dec_2026.json';
 import flagshipAiUpdatesDec23_2026 from '../data/flagship_ai_updates_dec23_2026.json';
-import { ArticleItem, ToolItem, NewsItem } from './admin-store';
+import { ArticleItem, ToolItem, NewsItem, TimestampLike } from './admin-store';
 
 const STATIC_ARTICLES = [
   ...(flagshipAiUpdatesDec23_2026 as unknown as ArticleItem[]),
@@ -21,29 +21,32 @@ const STATIC_ARTICLES = [
   ...(ARTICLES as unknown as ArticleItem[]),
 ];
 
+function parseTimestampLike(val?: TimestampLike): number {
+  if (!val) return 0;
+  if (val instanceof Date) {
+    const t = val.getTime();
+    return !isNaN(t) && t > 0 ? t : 0;
+  }
+  if (typeof val === 'object') {
+    if (typeof val.toMillis === 'function') return val.toMillis();
+    if (typeof val.seconds === 'number') return val.seconds * 1000;
+    if (val.timestampValue) {
+      const t = new Date(val.timestampValue).getTime();
+      if (!isNaN(t) && t > 0) return t;
+    }
+    return 0;
+  }
+  const t = new Date(val).getTime();
+  return !isNaN(t) && t > 0 ? t : 0;
+}
+
 export function getArticleTimestamp(
-  article: ArticleItem & { updatedAt?: any; createdAt?: any }
+  article: ArticleItem & { updatedAt?: TimestampLike; createdAt?: TimestampLike }
 ): number {
-  if (article.updatedAt) {
-    if (typeof article.updatedAt.toMillis === 'function') return article.updatedAt.toMillis();
-    if (typeof article.updatedAt.seconds === 'number') return article.updatedAt.seconds * 1000;
-    if (article.updatedAt.timestampValue) {
-      const t = new Date(article.updatedAt.timestampValue).getTime();
-      if (!isNaN(t) && t > 0) return t;
-    }
-    const t = new Date(article.updatedAt).getTime();
-    if (!isNaN(t) && t > 0) return t;
-  }
-  if (article.createdAt) {
-    if (typeof article.createdAt.toMillis === 'function') return article.createdAt.toMillis();
-    if (typeof article.createdAt.seconds === 'number') return article.createdAt.seconds * 1000;
-    if (article.createdAt.timestampValue) {
-      const t = new Date(article.createdAt.timestampValue).getTime();
-      if (!isNaN(t) && t > 0) return t;
-    }
-    const t = new Date(article.createdAt).getTime();
-    if (!isNaN(t) && t > 0) return t;
-  }
+  const updated = parseTimestampLike(article.updatedAt);
+  if (updated > 0) return updated;
+  const created = parseTimestampLike(article.createdAt);
+  if (created > 0) return created;
   if (article.date) {
     const t = new Date(article.date).getTime();
     if (!isNaN(t) && t > 0) return t;

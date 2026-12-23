@@ -19,10 +19,13 @@ export default function Navbar() {
 
     // Theme initialization
     const saved = localStorage.getItem('technova-theme') || 'dark';
-    setTheme(saved);
     document.documentElement.setAttribute('data-theme', saved);
+    const timer = setTimeout(() => setTheme(saved), 0);
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   // Close dropdown on click outside or Escape key
