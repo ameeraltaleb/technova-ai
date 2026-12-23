@@ -7,9 +7,11 @@ import top10ToolsDec2026 from '../data/top_10_tools_articles_dec_2026.json';
 import specialtySkillsDec2026 from '../data/specialty_skills_articles_dec_2026.json';
 import usTrending5Dec2026 from '../data/us_trending_5_dec_2026.json';
 import gscExpansion5Dec2026 from '../data/gsc_expansion_5_dec_2026.json';
+import flagshipAiUpdatesDec23_2026 from '../data/flagship_ai_updates_dec23_2026.json';
 import { ArticleItem, ToolItem, NewsItem } from './admin-store';
 
 const STATIC_ARTICLES = [
+  ...(flagshipAiUpdatesDec23_2026 as unknown as ArticleItem[]),
   ...(gscExpansion5Dec2026 as unknown as ArticleItem[]),
   ...(usTrending5Dec2026 as unknown as ArticleItem[]),
   ...(specialtySkillsDec2026 as unknown as ArticleItem[]),
@@ -87,6 +89,7 @@ const SEO_OPTIMIZED_SLUGS = new Set([
   ...(specialtySkillsDec2026 as Array<{ id: string }>).map((a) => a.id),
   ...(usTrending5Dec2026 as Array<{ id: string }>).map((a) => a.id),
   ...(gscExpansion5Dec2026 as Array<{ id: string }>).map((a) => a.id),
+  ...(flagshipAiUpdatesDec23_2026 as Array<{ id: string }>).map((a) => a.id),
 ]);
 
 // Consolidated duplicate slugs permanently 301-redirected in next.config.ts

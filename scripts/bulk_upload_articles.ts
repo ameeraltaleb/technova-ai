@@ -16,10 +16,11 @@
  *        export FIRESTORE_DATABASE_ID=your-database-id
  *
  * Usage:
- *   Dry run (default targets the 5 new GSC Search Expansion SEO articles):
+ *   Dry run (default targets the 5 new Dec 23 flagship AI models & comparisons SEO articles):
  *     npx --yes tsx scripts/bulk_upload_articles.ts --dry-run
  *
- *   Upload target dataset (gsc5 | ustop5 | skills5 | top10x3 | us10 | trending6 | all):
+ *   Upload target dataset (dec23 | gsc5 | ustop5 | skills5 | top10x3 | us10 | trending6 | all):
+ *     npx --yes tsx scripts/bulk_upload_articles.ts --dataset=dec23
  *     npx --yes tsx scripts/bulk_upload_articles.ts --dataset=gsc5
  *     npx --yes tsx scripts/bulk_upload_articles.ts --dataset=ustop5
  *     npx --yes tsx scripts/bulk_upload_articles.ts --dataset=skills5
@@ -60,6 +61,7 @@ interface RawArticle {
 
 const COLLECTION_NAME = "articles";
 const BATCH_CHUNK_SIZE = 50;
+const DEC23_PATH = path.resolve(process.cwd(), "data", "flagship_ai_updates_dec23_2026.json");
 const GSC5_PATH = path.resolve(process.cwd(), "data", "gsc_expansion_5_dec_2026.json");
 const USTOP5_PATH = path.resolve(process.cwd(), "data", "us_trending_5_dec_2026.json");
 const SKILLS5_PATH = path.resolve(process.cwd(), "data", "specialty_skills_articles_dec_2026.json");
@@ -67,12 +69,13 @@ const TOP10X3_PATH = path.resolve(process.cwd(), "data", "top_10_tools_articles_
 const US10_PATH = path.resolve(process.cwd(), "data", "us_ai_news_dec_2026.json");
 const TRENDING6_PATH = path.resolve(process.cwd(), "data", "trending_articles_dec_2026.json");
 
-type DatasetMode = "gsc5" | "ustop5" | "skills5" | "top10x3" | "us10" | "trending6" | "all";
+type DatasetMode = "dec23" | "gsc5" | "ustop5" | "skills5" | "top10x3" | "us10" | "trending6" | "all";
 
 function parseArgs(argv: string[]) {
   const datasetArg = argv.find((arg) => arg.startsWith("--dataset="));
-  const dataset = (datasetArg ? datasetArg.slice("--dataset=".length) : "gsc5") as DatasetMode;
+  const dataset = (datasetArg ? datasetArg.slice("--dataset=".length) : "dec23") as DatasetMode;
   if (
+    dataset !== "dec23" &&
     dataset !== "gsc5" &&
     dataset !== "ustop5" &&
     dataset !== "skills5" &&
@@ -81,7 +84,7 @@ function parseArgs(argv: string[]) {
     dataset !== "trending6" &&
     dataset !== "all"
   ) {
-    throw new Error(`Invalid --dataset value: "${dataset}" (expected gsc5, ustop5, skills5, top10x3, us10, trending6, or all)`);
+    throw new Error(`Invalid --dataset value: "${dataset}" (expected dec23, gsc5, ustop5, skills5, top10x3, us10, trending6, or all)`);
   }
   return {
     dryRun: argv.includes("--dry-run"),
@@ -102,6 +105,9 @@ function readJsonArray(filePath: string): RawArticle[] {
 }
 
 function loadArticles(dataset: DatasetMode): { articles: RawArticle[]; label: string } {
+  if (dataset === "dec23") {
+    return { articles: readJsonArray(DEC23_PATH), label: "data/flagship_ai_updates_dec23_2026.json" };
+  }
   if (dataset === "gsc5") {
     return { articles: readJsonArray(GSC5_PATH), label: "data/gsc_expansion_5_dec_2026.json" };
   }
@@ -122,6 +128,7 @@ function loadArticles(dataset: DatasetMode): { articles: RawArticle[]; label: st
   }
   return {
     articles: [
+      ...readJsonArray(DEC23_PATH),
       ...readJsonArray(GSC5_PATH),
       ...readJsonArray(USTOP5_PATH),
       ...readJsonArray(SKILLS5_PATH),
@@ -129,7 +136,7 @@ function loadArticles(dataset: DatasetMode): { articles: RawArticle[]; label: st
       ...readJsonArray(US10_PATH),
       ...readJsonArray(TRENDING6_PATH),
     ],
-    label: "gsc_expansion_5 + us_trending_5 + specialty_skills + top_10_tools + us_ai_news + trending_articles (Dec 2026)",
+    label: "flagship_ai_updates_dec23 + gsc_expansion_5 + us_trending_5 + specialty_skills + top_10_tools + us_ai_news + trending_articles (Dec 2026)",
   };
 }
 
