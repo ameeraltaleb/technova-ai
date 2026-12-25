@@ -141,6 +141,11 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <script
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id="d2454f4d-079d-4b33-ae1f-73afe5f2c954"
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }}
         />
