@@ -34,10 +34,10 @@ export default function AboutPage() {
               <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>Empowering Your Tech Decisions</h2>
               <div style={{ color: 'var(--text-secondary)', lineHeight: 1.8, fontSize: 'var(--fs-md)', display: 'grid', gap: 'var(--space-4)' }}>
                 <p>
-                  In a world saturated with sponsored posts and pay-to-play reviews, <strong style={{ color: 'var(--text-primary)' }}>TechNova AI</strong> was founded on one principle: <em>radical honesty</em>. We believe developers, creators, and business leaders deserve transparent, hands-on evaluations of the tools that shape their work — not corporate press releases disguised as reviews.
+                  In a world saturated with sponsored posts and pay-to-play reviews, <strong style={{ color: 'var(--text-primary)' }}>TechNova AI</strong> was founded on one principle: <em>editorial transparency</em>. We believe developers, creators, and business leaders deserve clear, research-backed evaluations of the tools that shape their work — not corporate press releases disguised as reviews.
                 </p>
                 <p>
-                  Every article we publish is based on weeks of real-world testing. We buy our own subscriptions, build real projects, and push tools to their breaking points before giving our verdict. If a product has flaws, we will tell you. If a free alternative outperforms a $50/month subscription, we will tell you that too.
+                  Every guide we publish synthesizes official vendor documentation, published benchmarks, security advisories, pricing terms, and documented limitations. If a product has clear drawbacks or a free open-source alternative fits most workflows better, we call it out directly.
                 </p>
                 <p>
                   Our mission is to be the most trusted resource for AI tools, developer software, productivity apps, cybersecurity solutions, and everything in between. Whether you&apos;re a solo developer choosing your next code editor or a CTO evaluating enterprise platforms, TechNova AI has the analysis you need to make confident decisions.
@@ -78,7 +78,7 @@ export default function AboutPage() {
               <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>How We Review</h2>
               <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
                 {[
-                  { step: '01', title: 'Hands-On Testing', desc: 'We use every tool in real-world workflows for at least two weeks before writing a single word.' },
+                  { step: '01', title: 'Primary-Source Research', desc: 'We review official documentation, changelogs, licensing terms, and published technical benchmarks before writing.' },
                   { step: '02', title: 'Transparent Scoring', desc: 'Our rating breakdown covers performance, usability, pricing, and support — no hidden criteria.' },
                   { step: '03', title: 'Head-to-Head Comparisons', desc: 'When tools compete, we run them side-by-side on identical tasks to give you a clear winner.' },
                   { step: '04', title: 'Regular Updates', desc: 'Tech evolves fast. We revisit and update our reviews quarterly to keep recommendations current.' },

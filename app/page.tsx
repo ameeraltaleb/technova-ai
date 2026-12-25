@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getLiveArticles, getLiveTools, getLiveNews, getCategoriesWithCounts } from '@/lib/public-data';
+import { getLiveArticles, getLiveTools, getCategoriesWithCounts } from '@/lib/public-data';
 import { CATEGORIES } from '@/lib/data';
 import { getArticleImage, getOptimizedImageUrl, buildAlternates } from '@/lib/utils';
 import Newsletter from '@/components/Newsletter';
@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 export default async function Home() {
   const articles = await getLiveArticles();
   const tools = await getLiveTools();
-  const news = await getLiveNews();
   const categoriesWithCounts = getCategoriesWithCounts(articles);
   const categoryMap = new Map(CATEGORIES.map(c => [c.id, c]));
 
@@ -23,7 +22,6 @@ export default async function Home() {
   const featuredArticle = recentFeatured || articles[0];
   const sideArticles = articles.filter(a => a.id !== featuredArticle?.id).slice(0, 3);
   const topTools = tools.slice(0, 4);
-  const trendingNews = news.slice(0, 3);
   const latestArticles = articles
     .filter(a => a.id !== featuredArticle?.id && !sideArticles.some(s => s.id === a.id))
     .slice(0, 12);
@@ -323,33 +321,8 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── Breaking Tech News ── */}
-      <section className="section">
-        <div className="container">
-          <div className="section__header">
-            <div>
-              <div className="section__label">{'// Breaking'}</div>
-              <h2 className="section__title">Trending Tech News</h2>
-            </div>
-            <Link href="/news" className="section__link">View All News →</Link>
-          </div>
-          <div style={{ display: 'grid', gap: 'var(--space-4)', maxWidth: '800px' }}>
-            {trendingNews.map(news => (
-              <article key={news.id} className="news-card" style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-card)', borderRadius: 'var(--radius-lg)', padding: 'var(--space-6)', transition: 'transform 0.3s ease' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--space-2)', fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)' }}>
-                  <span style={{ fontWeight: 600, color: 'var(--color-primary-light)' }}>{news.source}</span>
-                  <span>{news.date}</span>
-                </div>
-                <h3 style={{ fontSize: 'var(--text-xl)', marginBottom: 'var(--space-3)', lineHeight: 1.4 }}>{news.headline}</h3>
-                <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>{news.content}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── Browse by Topic ── */}
-      <section className="section section--alt">
+      <section className="section">
         <div className="container">
           <div className="section__header">
             <div>
@@ -374,7 +347,7 @@ export default async function Home() {
       </section>
 
       {/* ── All Reviews & Guides Library ── */}
-      <section className="section">
+      <section className="section section--alt">
         <div className="container">
           <div className="section__header">
             <div>

@@ -136,6 +136,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8381284855782594"
+          crossOrigin="anonymous"
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }}
         />
@@ -145,7 +150,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {/* Dynamic Analytics & AdSense (excluded from /admin paths) */}
+        {/* Dynamic Google Analytics (excluded from /admin paths) */}
         <AnalyticsScripts />
 
         <LayoutShell>{children}</LayoutShell>

@@ -175,10 +175,6 @@ export default function Navbar() {
               </span>
             </Link>
 
-            <Link href="/news" className="navbar__link">
-              News
-            </Link>
-
             <Link href="/about" className="navbar__link">
               About
             </Link>
@@ -292,10 +288,6 @@ export default function Navbar() {
               <Link href="/models" className="mobile-drawer__link" onClick={() => setIsMobileOpen(false)}>
                 <span className="mobile-drawer__link-icon">🤗</span>
                 <span>AI Models Hub</span>
-              </Link>
-              <Link href="/news" className="mobile-drawer__link" onClick={() => setIsMobileOpen(false)}>
-                <span className="mobile-drawer__link-icon">📰</span>
-                <span>Tech News</span>
               </Link>
               <Link href="/about" className="mobile-drawer__link" onClick={() => setIsMobileOpen(false)}>
                 <span className="mobile-drawer__link-icon">ℹ️</span>

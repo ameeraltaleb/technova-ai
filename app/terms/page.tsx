@@ -53,7 +53,7 @@ export default function TermsPage() {
             </ul>
 
             <h2>5. Reviews and Opinions</h2>
-            <p>The reviews, ratings, and opinions published on TechNova AI represent the views of our editorial team based on hands-on testing at the time of publication.</p>
+            <p>The reviews, ratings, and opinions published on TechNova AI represent the views of our editorial team based on primary-source research and documented benchmarks at the time of publication.</p>
             <ul>
               <li>Ratings and recommendations are subjective and may change as products evolve.</li>
               <li>We strive for accuracy but do not guarantee that all information is complete or current.</li>

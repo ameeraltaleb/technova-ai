@@ -85,8 +85,13 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: '/news',
+        destination: '/category',
+        permanent: true,
+      },
+      {
         source: '/news.html',
-        destination: '/news',
+        destination: '/category',
         permanent: true,
       },
       {

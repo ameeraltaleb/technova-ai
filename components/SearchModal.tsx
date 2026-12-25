@@ -2,13 +2,13 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ARTICLES, TOOLS, NEWS } from '@/lib/data';
+import { ARTICLES, TOOLS } from '@/lib/data';
 
 interface SearchItem {
   id: string;
   title: string;
   subtitle: string;
-  type: 'article' | 'tool' | 'news';
+  type: 'article' | 'tool';
   url: string;
   icon: string;
 }
@@ -37,14 +37,6 @@ export default function SearchModal() {
       type: 'tool' as const,
       url: `/tools#${t.id}`,
       icon: t.icon || '🛠️',
-    })),
-    ...NEWS.map(n => ({
-      id: `news-${n.id}`,
-      title: n.headline,
-      subtitle: `${n.source} • ${n.date}`,
-      type: 'news' as const,
-      url: `/news`,
-      icon: '📰',
     })),
   ];
 
@@ -119,7 +111,7 @@ export default function SearchModal() {
             ref={inputRef}
             type="text"
             className="search-modal__input"
-            placeholder="Search articles, tools, AI news..."
+            placeholder="Search articles & tools..."
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
