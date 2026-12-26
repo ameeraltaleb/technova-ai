@@ -20,6 +20,7 @@ import {
 import generatedSkillsJson from '@/data/generated_skills_200.json';
 import generatedExtraSkillsJson from '@/data/generated_skills_extra_100.json';
 import topTrendingSkills40Json from '@/data/top_trending_skills_40.json';
+import trendingSkillsDec26Json from '@/data/trending_skills_dec26_2026.json';
 import { toIsoDate } from './utils';
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5-minute server memory cache to protect Spark free tier
@@ -124,6 +125,7 @@ function getLocalFallbackSkills(): SkillItem[] {
     }
   };
 
+  mergeJsonList(trendingSkillsDec26Json);
   mergeJsonList(topTrendingSkills40Json);
   mergeJsonList(generatedSkillsJson);
   mergeJsonList(generatedExtraSkillsJson);
@@ -174,8 +176,9 @@ function interleaveByCategory(skills: SkillItem[]): SkillItem[] {
 /**
  * Fetches all published skills from Firestore (`status == 'published'`) with
  * a 5-minute server-side memory cache and automatic fallback combining the
- * 10 starter skills, data/top_trending_skills_40.json,
- * data/generated_skills_200.json, and data/generated_skills_extra_100.json (350 total).
+ * 10 starter skills, data/trending_skills_dec26_2026.json,
+ * data/top_trending_skills_40.json, data/generated_skills_200.json,
+ * and data/generated_skills_extra_100.json (360 total).
  */
 export async function getPublishedSkills(): Promise<SkillItem[]> {
   const now = Date.now();
