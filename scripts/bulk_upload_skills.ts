@@ -16,13 +16,14 @@
  *        export FIRESTORE_DATABASE_ID=your-database-id
  *
  * Usage:
- *   Dry run (default uploads 10 new Dec 26 high-demand skills):
+ *   Dry run (default uploads 6 new New Year 2027 high-demand skills):
  *     npx --yes tsx scripts/bulk_upload_skills.ts --dry-run
  *
- *   Live upload 10 new Dec 26 skills:
+ *   Live upload 6 new 2027 skills:
  *     npx --yes tsx scripts/bulk_upload_skills.ts
  *
- *   Target extra100, original 200, top40, or all generated skills:
+ *   Target dec26, extra100, original 200, top40, or all generated skills:
+ *     npx --yes tsx scripts/bulk_upload_skills.ts --dataset=dec26
  *     npx --yes tsx scripts/bulk_upload_skills.ts --dataset=extra100
  *     npx --yes tsx scripts/bulk_upload_skills.ts --dataset=200
  *     npx --yes tsx scripts/bulk_upload_skills.ts --dataset=top40
@@ -74,7 +75,7 @@ const VALID_CATEGORIES = new Set([
 const COLLECTION_NAME = "skills";
 const BATCH_CHUNK_SIZE = 100;
 
-type DatasetMode = "dec26" | "top40" | "extra100" | "200" | "all";
+type DatasetMode = "ny2027" | "dec26" | "top40" | "extra100" | "200" | "all";
 
 function parseArgs(argv: string[]) {
   const dryRun = argv.includes("--dry-run");
@@ -85,20 +86,22 @@ function parseArgs(argv: string[]) {
     throw new Error(`Invalid --limit value: ${limitArg}`);
   }
   const datasetArg = argv.find((arg) => arg.startsWith("--dataset="));
-  const datasetValue = (datasetArg ? datasetArg.slice("--dataset=".length) : "dec26") as DatasetMode;
+  const datasetValue = (datasetArg ? datasetArg.slice("--dataset=".length) : "ny2027") as DatasetMode;
   if (
+    datasetValue !== "ny2027" &&
     datasetValue !== "dec26" &&
     datasetValue !== "top40" &&
     datasetValue !== "extra100" &&
     datasetValue !== "200" &&
     datasetValue !== "all"
   ) {
-    throw new Error(`Invalid --dataset value: "${datasetValue}" (expected dec26, top40, extra100, 200, or all)`);
+    throw new Error(`Invalid --dataset value: "${datasetValue}" (expected ny2027, dec26, top40, extra100, 200, or all)`);
   }
   return { dryRun, skipExisting, limit, dataset: datasetValue };
 }
 
 function loadSkillsForDataset(dataset: DatasetMode): { skills: RawSkill[]; label: string } {
+  const pathNy2027 = path.resolve(process.cwd(), "data", "newyear_2027_skills.json");
   const pathDec26 = path.resolve(process.cwd(), "data", "trending_skills_dec26_2026.json");
   const pathTop40 = path.resolve(process.cwd(), "data", "top_trending_skills_40.json");
   const path200 = path.resolve(process.cwd(), "data", "generated_skills_200.json");
@@ -115,6 +118,9 @@ function loadSkillsForDataset(dataset: DatasetMode): { skills: RawSkill[]; label
     return parsed as RawSkill[];
   };
 
+  if (dataset === "ny2027") {
+    return { skills: readJsonArray(pathNy2027), label: "data/newyear_2027_skills.json" };
+  }
   if (dataset === "dec26") {
     return { skills: readJsonArray(pathDec26), label: "data/trending_skills_dec26_2026.json" };
   }
@@ -129,12 +135,13 @@ function loadSkillsForDataset(dataset: DatasetMode): { skills: RawSkill[]; label
   }
   return {
     skills: [
+      ...readJsonArray(pathNy2027),
       ...readJsonArray(pathDec26),
       ...readJsonArray(pathTop40),
       ...readJsonArray(path200),
       ...readJsonArray(pathExtra100),
     ],
-    label: "trending_skills_dec26 + top_trending_skills_40 + generated_skills_200 + generated_skills_extra_100",
+    label: "newyear_2027 + trending_skills_dec26 + top_trending_skills_40 + generated_skills_200 + generated_skills_extra_100",
   };
 }
 
