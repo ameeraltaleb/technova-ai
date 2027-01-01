@@ -62,7 +62,7 @@ export default function Footer() {
             <h3 className="footer__heading">Company</h3>
             <div className="footer__links">
               <Link href="/about" className="footer__link">About &amp; Editorial Policy</Link>
-              <Link href="/author/ameer-altaleb" className="footer__link">Founder &amp; Editor</Link>
+              <Link href="/author/daniel-mercer" className="footer__link">Founder &amp; Editor</Link>
               <Link href="/contact" className="footer__link">Contact Us</Link>
               <Link href="/contact?topic=write-for-us" className="footer__link">Write for Us</Link>
             </div>

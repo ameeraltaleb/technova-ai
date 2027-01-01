@@ -42,8 +42,8 @@ export const metadata: Metadata = {
   },
   description: 'Your go-to source for in-depth reviews, comparisons, and guides on the latest AI tools, software, and digital productivity solutions.',
   keywords: ['AI tools', 'tech reviews', 'software comparisons', 'developer tools', 'productivity apps', 'cybersecurity', 'cloud SaaS'],
-  authors: [{ name: 'Ameer Altaleb', url: 'https://www.technova-ai.online/author/ameer-altaleb' }],
-  creator: 'Ameer Altaleb',
+  authors: [{ name: 'Daniel Mercer', url: 'https://www.technova-ai.online/author/daniel-mercer' }],
+  creator: 'Daniel Mercer',
   publisher: 'TechNova AI',
   alternates: {
     types: {
@@ -117,15 +117,15 @@ const jsonLdOrganization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'TechNova AI',
-  description: 'Independent AI tools analysis, software guides, and technology reporting edited by Ameer Altaleb.',
+  description: 'Independent AI tools analysis, software guides, and technology reporting edited by Daniel Mercer.',
   url: 'https://www.technova-ai.online',
   logo: 'https://www.technova-ai.online/og-image.png',
   email: 'contact@technova-ai.online',
   founder: {
     '@type': 'Person',
-    name: 'Ameer Altaleb',
-    jobTitle: 'Founder & Editor',
-    url: 'https://www.technova-ai.online/author/ameer-altaleb',
+    name: 'Daniel Mercer',
+    jobTitle: 'Founder & Managing Editor',
+    url: 'https://www.technova-ai.online/author/daniel-mercer',
   },
   contactPoint: {
     '@type': 'ContactPoint',

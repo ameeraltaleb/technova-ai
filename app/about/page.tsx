@@ -4,7 +4,7 @@ import { PRIMARY_EDITOR } from '@/lib/public-data';
 
 export const metadata: Metadata = {
   title: 'About Us & Editorial Policy',
-  description: 'Learn about TechNova AI, founder Ameer Altaleb, our research-driven editorial standards, and how we review AI tools and software.',
+  description: 'Learn about TechNova AI, founder Daniel Mercer, our research-driven editorial standards, and how we review AI tools and software.',
   alternates: {
     canonical: 'https://www.technova-ai.online/about',
   },

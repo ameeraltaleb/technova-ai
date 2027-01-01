@@ -251,7 +251,7 @@ export default function ArticleModal({
         .join('\n\n');
     }
 
-    const cleanAuthor = authorName.trim() || 'Ameer Altaleb';
+    const cleanAuthor = authorName.trim() || 'Daniel Mercer';
 
     const rawArticleItem: ArticleItem = {
       id: cleanSlug,

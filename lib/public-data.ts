@@ -26,13 +26,13 @@ const STATIC_ARTICLES = [
 ];
 
 export const PRIMARY_EDITOR = {
-  name: 'Ameer Altaleb',
-  slug: 'ameer-altaleb',
-  role: 'Founder & Editor',
+  name: 'Daniel Mercer',
+  slug: 'daniel-mercer',
+  role: 'Founder & Managing Editor',
   avatar: '/logo.png',
-  url: 'https://www.technova-ai.online/author/ameer-altaleb',
+  url: 'https://www.technova-ai.online/author/daniel-mercer',
   email: 'contact@technova-ai.online',
-  bio: 'Founder & Editor of TechNova AI. Covers AI models, developer workflows, cybersecurity, and software tooling with analysis grounded in official documentation, changelogs, and published benchmarks.',
+  bio: 'Founder & Managing Editor of TechNova AI. Covers AI models, developer workflows, cybersecurity, and software tooling with analysis grounded in official documentation, changelogs, and published benchmarks.',
 } as const;
 
 export const THIN_ARTICLE_WORD_THRESHOLD = 500;
