@@ -25,6 +25,46 @@ const STATIC_ARTICLES = [
   ...(ARTICLES as unknown as ArticleItem[]),
 ];
 
+export const PRIMARY_EDITOR = {
+  name: 'Ameer Altaleb',
+  slug: 'ameer-altaleb',
+  role: 'Founder & Editor',
+  avatar: '/logo.png',
+  url: 'https://www.technova-ai.online/author/ameer-altaleb',
+  email: 'contact@technova-ai.online',
+  bio: 'Founder & Editor of TechNova AI. Covers AI models, developer workflows, cybersecurity, and software tooling with analysis grounded in official documentation, changelogs, and published benchmarks.',
+} as const;
+
+export const THIN_ARTICLE_WORD_THRESHOLD = 500;
+
+export function getArticleWordCount(content?: string): number {
+  if (!content) return 0;
+  const plain = content
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z0-9#]+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!plain) return 0;
+  return plain.split(' ').filter(Boolean).length;
+}
+
+export function isThinArticle(article: Pick<ArticleItem, 'content'>): boolean {
+  return getArticleWordCount(article.content) < THIN_ARTICLE_WORD_THRESHOLD;
+}
+
+export function normalizeArticleAuthor(article: ArticleItem): ArticleItem {
+  return {
+    ...article,
+    author: {
+      name: PRIMARY_EDITOR.name,
+      avatar: PRIMARY_EDITOR.avatar,
+      bio: PRIMARY_EDITOR.bio,
+    } as ArticleItem['author'],
+  };
+}
+
 function parseTimestampLike(val?: TimestampLike): number {
   if (!val) return 0;
   if (val instanceof Date) {
@@ -78,6 +118,10 @@ export function isArticlePublished(article: ArticleItem): boolean {
   return true;
 }
 
+export function isIndexableArticle(article: ArticleItem): boolean {
+  return isArticlePublished(article) && !isThinArticle(article);
+}
+
 const SEO_OPTIMIZED_SLUGS = new Set([
   'top-10-ai-trends-us-tech-november-2026',
   'ai-cybersecurity-agentic-soc-crowdstrike-microsoft-copilot',
@@ -129,7 +173,7 @@ export async function getLiveArticles(options?: { includeUnpublished?: boolean }
   const staticMap = new Map<string, ArticleItem>();
   for (const art of STATIC_ARTICLES) {
     if (art.id && !staticMap.has(art.id)) {
-      staticMap.set(art.id, art);
+      staticMap.set(art.id, normalizeArticleAuthor(art));
     }
   }
 
@@ -143,15 +187,15 @@ export async function getLiveArticles(options?: { includeUnpublished?: boolean }
           const data = d.data() as ArticleItem;
           if (SEO_OPTIMIZED_SLUGS.has(data.id) && staticMap.has(data.id)) {
             const st = staticMap.get(data.id)!;
-            return {
+            return normalizeArticleAuthor({
               ...data,
               title: st.title,
               excerpt: st.excerpt,
               content: st.content,
               readTime: st.readTime,
-            };
+            });
           }
-          return data;
+          return normalizeArticleAuthor(data);
         })
         .filter((a) => !REDIRECTED_DUPLICATE_SLUGS.has(a.id));
       const firestoreIds = new Set(firestoreArticles.map((a) => a.id));
@@ -162,7 +206,7 @@ export async function getLiveArticles(options?: { includeUnpublished?: boolean }
       const uniqueMap = new Map<string, ArticleItem>();
       for (const art of combined) {
         if (art.id && !uniqueMap.has(art.id)) {
-          uniqueMap.set(art.id, art);
+          uniqueMap.set(art.id, normalizeArticleAuthor(art));
         }
       }
       const sorted = sortArticlesByNewest(Array.from(uniqueMap.values()));
@@ -185,14 +229,15 @@ export async function getLiveArticles(options?: { includeUnpublished?: boolean }
 }
 
 export async function getLiveArticleById(id: string, options?: { allowUnpublished?: boolean }): Promise<ArticleItem | null> {
-  const staticFound = STATIC_ARTICLES.find((a) => a.id === id) || null;
+  const staticRaw = STATIC_ARTICLES.find((a) => a.id === id) || null;
+  const staticFound = staticRaw ? normalizeArticleAuthor(staticRaw) : null;
 
   // Use the in-memory cache first if warm to save Firestore reads
   if (typeof window === 'undefined' && cachedAllArticles && Date.now() - cachedAt < CACHE_TTL_MS) {
     const cachedMatch = cachedAllArticles.find((a) => a.id === id);
     if (cachedMatch) {
       if (cachedMatch.status === 'draft' && !options?.allowUnpublished) return null;
-      return cachedMatch;
+      return normalizeArticleAuthor(cachedMatch);
     }
   }
 
@@ -230,7 +275,7 @@ export async function getLiveArticleById(id: string, options?: { allowUnpublishe
     return null;
   }
 
-  return article;
+  return normalizeArticleAuthor(article);
 }
 
 export async function getLiveTools(): Promise<ToolItem[]> {

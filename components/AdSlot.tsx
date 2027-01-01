@@ -11,6 +11,9 @@ interface AdSlotProps {
 }
 
 const ADSENSE_CLIENT_ID = 'ca-pub-8381284855782594';
+// Keep manual ad slots disabled during AdSense review so empty placeholders are never rendered.
+// Flip to true and provide real AdSense data-ad-slot IDs once the account is approved.
+const ENABLE_MANUAL_AD_SLOTS = false;
 
 export default function AdSlot({
   slot = '',
@@ -19,11 +22,13 @@ export default function AdSlot({
   className = '',
   sticky = false,
 }: AdSlotProps) {
+  const isSlotEnabled = ENABLE_MANUAL_AD_SLOTS && slot.trim().length > 0;
   const adRef = useRef<HTMLModElement | null>(null);
   const pushedRef = useRef(false);
   const [adStatus, setAdStatus] = useState<'pending' | 'filled' | 'unfilled'>('pending');
 
   useEffect(() => {
+    if (!isSlotEnabled) return;
     const insEl = adRef.current;
     if (!insEl) return;
 
@@ -53,9 +58,9 @@ export default function AdSlot({
     }
 
     return () => observer.disconnect();
-  }, []);
+  }, [isSlotEnabled]);
 
-  if (adStatus === 'unfilled') {
+  if (!isSlotEnabled || adStatus === 'unfilled') {
     return null;
   }
 

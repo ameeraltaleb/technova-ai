@@ -19,7 +19,7 @@ export default function PrivacyPage() {
             <span>Privacy Policy</span>
           </div>
           <h1 className="category-hero__title">Privacy Policy</h1>
-          <p className="category-hero__description">Last updated: September 28, 2026</p>
+          <p className="category-hero__description">Last updated: December 31, 2026</p>
         </div>
       </section>
 
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
               <li><strong>Analytics Cookies:</strong> Help us understand how visitors interact with our Site (e.g., Google Analytics).</li>
               <li><strong>Advertising Cookies:</strong> Used by third-party ad networks to serve relevant advertisements.</li>
             </ul>
-            <p>You can manage your cookie preferences through your browser settings. Disabling cookies may affect certain features of the Site.</p>
+            <p>For visitors in the European Economic Area (EEA), the United Kingdom, and Switzerland, we use Google&apos;s certified Consent Management Platform (IAB TCF v2.2) together with Google Consent Mode v2 so analytics and personalized advertising cookies default to denied until you actively grant consent. You can review, change, or withdraw your consent at any time using the <strong>Privacy &amp; Cookie Settings</strong> link in our website footer or through your browser settings.</p>
 
             <h2>5. Third-Party Services & Google AdSense</h2>
             <p>We work with trusted third-party partners to maintain and monetize our platform:</p>
@@ -111,7 +111,7 @@ export default function PrivacyPage() {
             <h2>12. Contact Us</h2>
             <p>If you have any questions about this Privacy Policy, please contact us:</p>
             <ul>
-              <li><strong>Email:</strong> privacy@technova-ai.online</li>
+              <li><strong>Email:</strong> contact@technova-ai.online</li>
               <li><strong>Contact Desk:</strong> <Link href="/contact" style={{ color: 'var(--text-link)' }}>Contact Us Page</Link></li>
             </ul>
           </div>

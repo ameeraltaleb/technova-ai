@@ -144,15 +144,15 @@ export default function ContactPage() {
                 >
                   <div style={{ fontSize: '1.5rem', lineHeight: 1 }}>💼</div>
                   <div>
-                    <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '4px' }}>Partnerships & Advertising</h3>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '4px' }}>Partnerships &amp; Tool Submissions</h3>
                     <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 6px 0' }}>
-                      Sponsored deep-dives, banner placements, and affiliate collaborations.
+                      Tool review requests, disclosures, and collaboration inquiries.
                     </p>
                     <a
-                      href="mailto:partners@technova-ai.online"
+                      href="mailto:contact@technova-ai.online"
                       style={{ color: 'var(--color-primary-light)', fontWeight: 600, fontSize: '0.88rem', textDecoration: 'none' }}
                     >
-                      partners@technova-ai.online
+                      contact@technova-ai.online
                     </a>
                   </div>
                 </div>
@@ -170,15 +170,15 @@ export default function ContactPage() {
                 >
                   <div style={{ fontSize: '1.5rem', lineHeight: 1 }}>🛡️</div>
                   <div>
-                    <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '4px' }}>Privacy & Data Rights</h3>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '4px' }}>Privacy, Legal &amp; Data Rights</h3>
                     <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 6px 0' }}>
-                      GDPR/CCPA inquiries, data export, or removal requests.
+                      GDPR/CCPA inquiries, corrections, data export, or removal requests.
                     </p>
                     <a
-                      href="mailto:privacy@technova-ai.online"
+                      href="mailto:contact@technova-ai.online"
                       style={{ color: 'var(--color-primary-light)', fontWeight: 600, fontSize: '0.88rem', textDecoration: 'none' }}
                     >
-                      privacy@technova-ai.online
+                      contact@technova-ai.online
                     </a>
                   </div>
                 </div>

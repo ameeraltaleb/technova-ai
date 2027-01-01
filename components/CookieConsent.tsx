@@ -5,10 +5,34 @@ import Link from 'next/link';
 
 const CONSENT_KEY = 'technova_cookie_consent_v1';
 
+interface TcfData {
+  gdprApplies?: boolean;
+}
+
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
+    __tcfapi?: (
+      command: string,
+      version: number,
+      callback: (tcData: TcfData, success: boolean) => void
+    ) => void;
+  }
+}
+
+function pushConsentUpdate(choice: 'granted' | 'denied') {
+  const payload = {
+    ad_storage: choice,
+    ad_user_data: choice,
+    ad_personalization: choice,
+    analytics_storage: choice,
+  };
+  if (typeof window.gtag === 'function') {
+    window.gtag('consent', 'update', payload);
+  } else {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(['consent', 'update', payload]);
   }
 }
 
@@ -17,37 +41,53 @@ export default function CookieConsent() {
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let suppressedByGoogleCmp = false;
+
+    const handleManualOpen = () => {
+      setVisible(true);
+    };
+    window.addEventListener('technova:open-cookie-consent', handleManualOpen);
+
+    // If Google's certified TCF v2.2 CMP applies (EEA / UK / Switzerland), suppress this fallback banner
+    // to prevent duplicate popups and let Google's CMP manage TCF + Consent Mode v2 signals.
+    try {
+      if (typeof window.__tcfapi === 'function') {
+        window.__tcfapi('addEventListener', 2, (tcData, success) => {
+          if (success && tcData?.gdprApplies) {
+            suppressedByGoogleCmp = true;
+            setVisible(false);
+          }
+        });
+      }
+    } catch {
+      // Ignore TCF API check failures if CMP script is blocked
+    }
+
     try {
       const saved = localStorage.getItem(CONSENT_KEY);
       if (!saved) {
-        timer = setTimeout(() => setVisible(true), 0);
-      } else if (saved === 'granted' && typeof window.gtag === 'function') {
-        window.gtag('consent', 'update', {
-          ad_storage: 'granted',
-          ad_user_data: 'granted',
-          ad_personalization: 'granted',
-          analytics_storage: 'granted',
-        });
+        // Brief delay allows Google's Funding Choices CMP to declare gdprApplies first
+        timer = setTimeout(() => {
+          if (!suppressedByGoogleCmp) {
+            setVisible(true);
+          }
+        }, 700);
+      } else if (saved === 'granted' || saved === 'denied') {
+        pushConsentUpdate(saved);
       }
     } catch {
       // Ignore storage errors in restricted environments
     }
     return () => {
       if (timer) clearTimeout(timer);
+      window.removeEventListener('technova:open-cookie-consent', handleManualOpen);
     };
   }, []);
 
   const handleChoice = (choice: 'granted' | 'denied') => {
     try {
       localStorage.setItem(CONSENT_KEY, choice);
-      if (typeof window.gtag === 'function') {
-        window.gtag('consent', 'update', {
-          ad_storage: choice,
-          ad_user_data: choice,
-          ad_personalization: choice,
-          analytics_storage: choice,
-        });
-      }
+      pushConsentUpdate(choice);
     } catch {
       // Ignore
     }

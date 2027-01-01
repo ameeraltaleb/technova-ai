@@ -1,5 +1,5 @@
 import { CATEGORIES } from '@/lib/data';
-import { getLiveArticleById, getLiveArticles } from '@/lib/public-data';
+import { getLiveArticleById, getLiveArticles, isIndexableArticle, isThinArticle, PRIMARY_EDITOR } from '@/lib/public-data';
 import { getArticleImage, getOptimizedImageUrl, parseTOC, injectHeadingIds, qualifyArticleContentLinks, formatMetaDescription, formatMetaTitle, ensureImageAlts, renderMarkdownToHtml, extractFaqsFromHtml, buildAlternates, toIsoDate } from '@/lib/utils';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const categoryName = categoryData?.name || article.category;
   const publishedIso = toIsoDate(article.date) || article.date;
   const modifiedIso = toIsoDate((article as { updatedAt?: unknown }).updatedAt) || publishedIso;
+  const thinArticle = isThinArticle(article);
 
   return {
     title: {
@@ -40,6 +41,18 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description: metaDescription,
     keywords: article.tags?.length ? article.tags : undefined,
     alternates: buildAlternates(`/article/${article.id}`),
+    ...(thinArticle
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+            googleBot: {
+              index: false,
+              follow: true,
+            },
+          },
+        }
+      : {}),
     openGraph: {
       title: metaTitle,
       description: metaDescription,
@@ -49,7 +62,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       modifiedTime: modifiedIso,
       section: categoryName,
       tags: article.tags?.length ? article.tags : undefined,
-      authors: [article.author.name],
+      authors: [PRIMARY_EDITOR.name],
       images: discoverImage ? [{ url: discoverImage, width: 1200, height: 675, alt: metaTitle }] : [],
     },
     twitter: {
@@ -122,10 +135,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
   // Split content intelligently for inline banner and related article card
   const { part1, part2, part3 } = splitContentForInlineInserts(qualifiedContent);
 
-  // Smart Related Articles Algorithm (Tags similarity + Category match)
+  // Smart Related Articles Algorithm (Tags similarity + Category match; prioritize indexable deep articles)
   const currentTags = (article.tags || []).map((t: string) => t.toLowerCase().trim());
   const rankedArticles = allArticles
-    .filter(a => a.id !== article.id)
+    .filter(a => a.id !== article.id && isIndexableArticle(a))
     .map(a => {
       const aTags = (a.tags || []).map((t: string) => t.toLowerCase().trim());
       const sharedTags = aTags.filter((t: string) => currentTags.includes(t)).length;
@@ -177,8 +190,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
     isAccessibleForFree: true,
     author: {
       '@type': 'Person',
-      name: article.author.name,
-      url: 'https://www.technova-ai.online/about',
+      name: PRIMARY_EDITOR.name,
+      jobTitle: PRIMARY_EDITOR.role,
+      url: PRIMARY_EDITOR.url,
     },
     publisher: {
       '@type': 'Organization',
@@ -269,9 +283,18 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
 
             <div className="ap-author-bar">
               <div className="ap-author-bar__left">
-                <span style={{ fontSize: '1.25rem' }}>✍️</span>
+                <img
+                  src={PRIMARY_EDITOR.avatar}
+                  alt={PRIMARY_EDITOR.name}
+                  width={32}
+                  height={32}
+                  style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover' }}
+                />
                 <div>
-                  <div className="ap-author-bar__name">{article.author?.name || 'TechNova AI Team'}</div>
+                  <Link href={`/author/${PRIMARY_EDITOR.slug}`} className="ap-author-bar__name" style={{ textDecoration: 'none', color: 'inherit' }}>
+                    {PRIMARY_EDITOR.name}
+                  </Link>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>{PRIMARY_EDITOR.role}</div>
                 </div>
               </div>
               <div className="ap-author-bar__right">
@@ -425,19 +448,33 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
                 </div>
               )}
 
-              {/* Simple Clean Author Box */}
+              {/* Editorial Author Box */}
               <div className="ap-author-card">
                 <div className="ap-author-card__avatar">
-                  <span>✍️</span>
+                  <img
+                    src={PRIMARY_EDITOR.avatar}
+                    alt={PRIMARY_EDITOR.name}
+                    width={48}
+                    height={48}
+                    style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+                  />
                 </div>
                 <div className="ap-author-card__content">
                   <div className="ap-author-card__top">
-                    <span className="ap-author-card__name">{article.author?.name || 'TechNova AI Team'}</span>
+                    <Link
+                      href={`/author/${PRIMARY_EDITOR.slug}`}
+                      className="ap-author-card__name"
+                      style={{ textDecoration: 'none', color: 'inherit' }}
+                    >
+                      {PRIMARY_EDITOR.name} — {PRIMARY_EDITOR.role}
+                    </Link>
                     <span className="ap-author-card__date">Published on {article.date}</span>
                   </div>
                   <p className="ap-author-card__bio">
-                    {(article.author as Record<string, string>).bio ||
-                      'In-depth reviews and practical guides on modern AI tools and technology.'}
+                    {PRIMARY_EDITOR.bio}{' '}
+                    <Link href={`/author/${PRIMARY_EDITOR.slug}`} style={{ color: 'var(--color-primary-light)', textDecoration: 'underline' }}>
+                      View author profile &amp; editorial standards →
+                    </Link>
                   </p>
                 </div>
               </div>

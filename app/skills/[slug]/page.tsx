@@ -6,7 +6,7 @@ import {
   getPublishedSkills,
   getRelatedSkills,
 } from '@/lib/skills-service';
-import { getLiveArticles } from '@/lib/public-data';
+import { getLiveArticles, isIndexableArticle, PRIMARY_EDITOR } from '@/lib/public-data';
 import {
   buildAlternates,
   formatMetaDescription,
@@ -78,6 +78,15 @@ export async function generateMetadata({
       ...skill.target_tools.map((t) => `${t} skill prompt`),
     ],
     alternates: buildAlternates(`/skills/${skill.slug}`),
+    // Temporarily excluded from search index during Google AdSense review to keep indexed ratio focused on deep editorial content
+    robots: {
+      index: false,
+      follow: true,
+      googleBot: {
+        index: false,
+        follow: true,
+      },
+    },
     openGraph: {
       type: 'article',
       url: canonicalUrl,
@@ -125,11 +134,12 @@ export default async function SkillDetailPage({
   const relatedSkills = getRelatedSkills(skill, allSkills, 3);
 
   const preferredArticleCats = CATEGORY_TO_ARTICLE_CATS[skill.category] || ['ai-tools'];
-  const relatedArticles = allArticles
+  const indexableArticles = allArticles.filter(isIndexableArticle);
+  const relatedArticles = indexableArticles
     .filter((a) => preferredArticleCats.includes(a.category))
     .slice(0, 3);
   const displayArticles =
-    relatedArticles.length >= 3 ? relatedArticles : allArticles.slice(0, 3);
+    relatedArticles.length >= 3 ? relatedArticles : indexableArticles.slice(0, 3);
 
   const canonicalUrl = `${SITE_URL}/skills/${skill.slug}`;
   const publishedIso = toIsoDate(skill.created_at) || '2026-11-01T00:00:00.000Z';
@@ -180,9 +190,10 @@ export default async function SkillDetailPage({
       articleSection: skill.category,
       isAccessibleForFree: true,
       author: {
-        '@type': 'Organization',
-        name: 'TechNova AI',
-        url: `${SITE_URL}/about`,
+        '@type': 'Person',
+        name: PRIMARY_EDITOR.name,
+        jobTitle: PRIMARY_EDITOR.role,
+        url: PRIMARY_EDITOR.url,
       },
       publisher: {
         '@type': 'Organization',
@@ -208,8 +219,9 @@ export default async function SkillDetailPage({
       url: canonicalUrl,
       dateCreated: publishedIso,
       author: {
-        '@type': 'Organization',
-        name: 'TechNova AI',
+        '@type': 'Person',
+        name: PRIMARY_EDITOR.name,
+        url: PRIMARY_EDITOR.url,
       },
     },
   ];

@@ -1,4 +1,4 @@
-import { getLiveArticles, getArticleTimestamp } from '@/lib/public-data';
+import { getLiveArticles, getArticleTimestamp, isIndexableArticle, PRIMARY_EDITOR } from '@/lib/public-data';
 
 export const revalidate = 900; // Revalidate RSS feed at most every 15 minutes
 
@@ -13,7 +13,7 @@ function escapeXml(unsafe: string): string {
 
 export async function GET() {
   const baseUrl = 'https://www.technova-ai.online';
-  const articles = await getLiveArticles();
+  const articles = (await getLiveArticles()).filter(isIndexableArticle);
 
   const itemsXml = articles
     .slice(0, 50)
@@ -27,7 +27,7 @@ export async function GET() {
       <guid isPermaLink="true">${articleUrl}</guid>
       <description>${escapeXml(article.excerpt || '')}</description>
       <category>${escapeXml(article.category || 'Tech')}</category>
-      <author>team@technova-ai.online (${escapeXml(article.author?.name || 'TechNova AI Team')})</author>
+      <author>${PRIMARY_EDITOR.email} (${escapeXml(article.author?.name || PRIMARY_EDITOR.name)})</author>
       <pubDate>${pubDate}</pubDate>
     </item>`;
     })

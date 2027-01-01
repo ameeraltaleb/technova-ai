@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import CookieSettingsButton from './CookieSettingsButton';
 
 export default function Footer() {
   return (
@@ -60,10 +61,10 @@ export default function Footer() {
           <div>
             <h3 className="footer__heading">Company</h3>
             <div className="footer__links">
-              <Link href="/about" className="footer__link">About Us</Link>
+              <Link href="/about" className="footer__link">About &amp; Editorial Policy</Link>
+              <Link href="/author/ameer-altaleb" className="footer__link">Founder &amp; Editor</Link>
               <Link href="/contact" className="footer__link">Contact Us</Link>
               <Link href="/contact?topic=write-for-us" className="footer__link">Write for Us</Link>
-              <Link href="/contact?topic=advertising" className="footer__link">Advertise</Link>
             </div>
           </div>
         </div>
@@ -74,6 +75,7 @@ export default function Footer() {
             <Link href="/privacy" className="footer__bottom-link">Privacy Policy</Link>
             <Link href="/terms" className="footer__bottom-link">Terms of Service</Link>
             <Link href="/disclaimer" className="footer__bottom-link">Disclaimer</Link>
+            <CookieSettingsButton />
           </div>
         </div>
       </div>

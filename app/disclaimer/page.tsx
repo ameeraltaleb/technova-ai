@@ -18,7 +18,7 @@ export default function DisclaimerPage() {
           Disclaimer
         </h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
-          Last updated: December 2026
+          Last updated: December 31, 2026
         </p>
       </header>
 
@@ -84,7 +84,11 @@ export default function DisclaimerPage() {
             5. Contact Us
           </h2>
           <p style={{ color: 'var(--text-secondary)' }}>
-            If you have any questions about this Disclaimer or wish to report an inaccuracy, please reach out via our{' '}
+            If you have any questions about this Disclaimer or wish to report an inaccuracy, please email{' '}
+            <a href="mailto:contact@technova-ai.online" style={{ color: 'var(--accent-primary)', textDecoration: 'underline' }}>
+              contact@technova-ai.online
+            </a>{' '}
+            or reach out via our{' '}
             <Link href="/contact" style={{ color: 'var(--accent-primary)', textDecoration: 'underline' }}>
               Contact page
             </Link>

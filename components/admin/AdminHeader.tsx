@@ -95,9 +95,9 @@ export default function AdminHeader({
           }}
         >
           <img
-            src="https://ui-avatars.com/api/?name=Admin&background=6c5ce7&color=fff&size=28"
+            src="/logo.png"
             alt="Admin"
-            style={{ width: '24px', height: '24px', borderRadius: '50%' }}
+            style={{ width: '24px', height: '24px', borderRadius: '50%', objectFit: 'cover' }}
           />
           <span>{userEmail}</span>
         </div>

@@ -19,7 +19,7 @@ export default function TermsPage() {
             <span>Terms of Service</span>
           </div>
           <h1 className="category-hero__title">Terms of Service</h1>
-          <p className="category-hero__description">Last updated: September 28, 2026</p>
+          <p className="category-hero__description">Last updated: December 31, 2026</p>
         </div>
       </section>
 
@@ -90,7 +90,7 @@ export default function TermsPage() {
             <h2>13. Contact</h2>
             <p>For questions about these Terms of Service, please contact us:</p>
             <ul>
-              <li><strong>Email:</strong> legal@technova-ai.online</li>
+              <li><strong>Email:</strong> contact@technova-ai.online</li>
               <li><strong>Contact Desk:</strong> <Link href="/contact" style={{ color: 'var(--text-link)' }}>Contact Us Page</Link></li>
             </ul>
           </div>

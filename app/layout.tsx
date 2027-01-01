@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import LayoutShell from '@/components/LayoutShell';
@@ -41,8 +42,8 @@ export const metadata: Metadata = {
   },
   description: 'Your go-to source for in-depth reviews, comparisons, and guides on the latest AI tools, software, and digital productivity solutions.',
   keywords: ['AI tools', 'tech reviews', 'software comparisons', 'developer tools', 'productivity apps', 'cybersecurity', 'cloud SaaS'],
-  authors: [{ name: 'TechNova AI Team' }],
-  creator: 'TechNova AI',
+  authors: [{ name: 'Ameer Altaleb', url: 'https://www.technova-ai.online/author/ameer-altaleb' }],
+  creator: 'Ameer Altaleb',
   publisher: 'TechNova AI',
   alternates: {
     types: {
@@ -116,9 +117,22 @@ const jsonLdOrganization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'TechNova AI',
-  description: 'In-depth reviews, comparisons, and guides on the latest AI tools and software.',
+  description: 'Independent AI tools analysis, software guides, and technology reporting edited by Ameer Altaleb.',
   url: 'https://www.technova-ai.online',
   logo: 'https://www.technova-ai.online/og-image.png',
+  email: 'contact@technova-ai.online',
+  founder: {
+    '@type': 'Person',
+    name: 'Ameer Altaleb',
+    jobTitle: 'Founder & Editor',
+    url: 'https://www.technova-ai.online/author/ameer-altaleb',
+  },
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'editorial and general support',
+    email: 'contact@technova-ai.online',
+    url: 'https://www.technova-ai.online/contact',
+  },
   sameAs: [
     'https://x.com/TechNova__AI',
     'https://www.facebook.com/profile.php?id=61596020852355',
@@ -135,11 +149,57 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8381284855782594"
-          crossOrigin="anonymous"
+        {/* 1. Google Consent Mode v2 defaults (executes FIRST, synchronously before CMP, GA4, and AdSense) */}
+        <Script id="google-consent-default" strategy="beforeInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            window.gtag = window.gtag || gtag;
+            gtag('consent', 'default', {
+              'ad_storage': 'denied',
+              'ad_user_data': 'denied',
+              'ad_personalization': 'denied',
+              'analytics_storage': 'denied',
+              'wait_for_update': 500
+            });
+            try {
+              if (localStorage.getItem('technova_cookie_consent_v1') === 'granted') {
+                gtag('consent', 'update', {
+                  'ad_storage': 'granted',
+                  'ad_user_data': 'granted',
+                  'ad_personalization': 'granted',
+                  'analytics_storage': 'granted'
+                });
+              }
+            } catch (e) {}
+          `}
+        </Script>
+        {/* 2. Official Google Privacy & Messaging GDPR / IAB TCF v2.2 Certified CMP */}
+        <Script
+          id="google-funding-choices-cmp"
+          src="https://fundingchoicesmessages.google.com/i/pub-8381284855782594?ers=1"
+          strategy="beforeInteractive"
         />
+        <Script id="google-fc-present" strategy="beforeInteractive">
+          {`
+            (function() {
+              function signalGooglefcPresent() {
+                if (!window.frames['googlefcPresent']) {
+                  if (document.body) {
+                    const iframe = document.createElement('iframe');
+                    iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;';
+                    iframe.style.display = 'none';
+                    iframe.name = 'googlefcPresent';
+                    document.body.appendChild(iframe);
+                  } else {
+                    setTimeout(signalGooglefcPresent, 0);
+                  }
+                }
+              }
+              signalGooglefcPresent();
+            })();
+          `}
+        </Script>
         <script
           defer
           src="https://cloud.umami.is/script.js"
@@ -155,7 +215,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {/* Dynamic Google Analytics (excluded from /admin paths) */}
+        {/* Dynamic Google Analytics & Route-Scoped AdSense (excluded from /admin & non-editorial paths) */}
         <AnalyticsScripts />
 
         <LayoutShell>{children}</LayoutShell>

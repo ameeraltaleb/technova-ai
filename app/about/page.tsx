@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { PRIMARY_EDITOR } from '@/lib/public-data';
 
 export const metadata: Metadata = {
-  title: 'About Us',
-  description: 'Learn about TechNova AI, our mission, and the team behind honest, in-depth tech reviews.',
+  title: 'About Us & Editorial Policy',
+  description: 'Learn about TechNova AI, founder Ameer Altaleb, our research-driven editorial standards, and how we review AI tools and software.',
   alternates: {
     canonical: 'https://www.technova-ai.online/about',
   },
@@ -20,7 +21,7 @@ export default function AboutPage() {
           </div>
           <div className="category-hero__icon" style={{ background: 'rgba(108, 92, 231, 0.15)', color: 'var(--color-primary-light)' }}>🚀</div>
           <h1 className="category-hero__title">About TechNova AI</h1>
-          <p className="category-hero__description">Honest reviews, in-depth comparisons, and expert guides for the tools that matter.</p>
+          <p className="category-hero__description">Independent technology coverage, structured software analysis, and practical guides for AI tools and engineering workflows.</p>
         </div>
       </section>
 
@@ -31,17 +32,57 @@ export default function AboutPage() {
             {/* Mission */}
             <div>
               <div className="section__label">{'// Our Mission'}</div>
-              <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>Empowering Your Tech Decisions</h2>
+              <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>Clarity Over Hype</h2>
               <div style={{ color: 'var(--text-secondary)', lineHeight: 1.8, fontSize: 'var(--fs-md)', display: 'grid', gap: 'var(--space-4)' }}>
                 <p>
-                  In a world saturated with sponsored posts and pay-to-play reviews, <strong style={{ color: 'var(--text-primary)' }}>TechNova AI</strong> was founded on one principle: <em>editorial transparency</em>. We believe developers, creators, and business leaders deserve clear, research-backed evaluations of the tools that shape their work — not corporate press releases disguised as reviews.
+                  <strong style={{ color: 'var(--text-primary)' }}>TechNova AI</strong> is an independent digital technology publication founded and edited by{' '}
+                  <Link href={`/author/${PRIMARY_EDITOR.slug}`} style={{ color: 'var(--color-primary-light)', fontWeight: 600, textDecoration: 'underline' }}>
+                    {PRIMARY_EDITOR.name}
+                  </Link>
+                  . We publish structured guides, release breakdowns, pricing comparisons, and developer tooling analysis to help engineers, founders, and everyday users make grounded software choices.
                 </p>
                 <p>
-                  Every guide we publish synthesizes official vendor documentation, published benchmarks, security advisories, pricing terms, and documented limitations. If a product has clear drawbacks or a free open-source alternative fits most workflows better, we call it out directly.
+                  Every guide we publish synthesizes official vendor documentation, published benchmarks, security advisories, pricing terms, and documented trade-offs. Whenever a paid platform has clear limitations or an open-source alternative fits most workflows better, we state that plainly.
                 </p>
                 <p>
-                  Our mission is to be the most trusted resource for AI tools, developer software, productivity apps, cybersecurity solutions, and everything in between. Whether you&apos;re a solo developer choosing your next code editor or a CTO evaluating enterprise platforms, TechNova AI has the analysis you need to make confident decisions.
+                  TechNova AI is reader-focused and editorially independent. Sponsored partnerships or affiliate links—when present—are explicitly labeled and never determine our technical conclusions.
                 </p>
+              </div>
+            </div>
+
+            {/* Founder & Editor */}
+            <div>
+              <div className="section__label">{'// Editorial Leadership'}</div>
+              <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>Founder &amp; Editor</h2>
+              <div style={{
+                background: 'var(--bg-secondary)',
+                border: '1px solid var(--border-card)',
+                borderRadius: 'var(--radius-xl)',
+                padding: 'var(--space-6)',
+                display: 'flex',
+                gap: 'var(--space-5)',
+                alignItems: 'flex-start',
+                flexWrap: 'wrap',
+              }}>
+                <img
+                  src={PRIMARY_EDITOR.avatar}
+                  alt={PRIMARY_EDITOR.name}
+                  width={64}
+                  height={64}
+                  style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-card)' }}
+                />
+                <div style={{ flex: 1, minWidth: '240px' }}>
+                  <h3 style={{ fontSize: 'var(--fs-lg)', margin: '0 0 4px 0' }}>{PRIMARY_EDITOR.name}</h3>
+                  <div style={{ fontSize: '0.85rem', color: 'var(--color-primary-light)', fontWeight: 600, marginBottom: 'var(--space-3)' }}>
+                    {PRIMARY_EDITOR.role}
+                  </div>
+                  <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, margin: '0 0 var(--space-3) 0' }}>
+                    {PRIMARY_EDITOR.bio}
+                  </p>
+                  <Link href={`/author/${PRIMARY_EDITOR.slug}`} style={{ color: 'var(--color-primary-light)', fontWeight: 600, textDecoration: 'underline', fontSize: '0.9rem' }}>
+                    Read full editor profile &amp; published articles →
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -51,12 +92,12 @@ export default function AboutPage() {
               <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>What We Cover</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 'var(--space-4)' }}>
                 {[
-                  { icon: '🤖', title: 'AI Tools', desc: 'From ChatGPT to open-source LLMs, we test every major AI platform.' },
+                  { icon: '🤖', title: 'AI Models & Tools', desc: 'Release analysis, API pricing breakdowns, context limits, and practical workflow fit across frontier and open-weight models.' },
                   { icon: '💻', title: 'Dev Tools', desc: 'Code editors, frameworks, CI/CD pipelines, and developer infrastructure.' },
                   { icon: '⚡', title: 'Productivity', desc: 'Project management, note-taking, automation, and collaboration tools.' },
-                  { icon: '🎨', title: 'Design', desc: 'UI/UX platforms, image generators, prototyping, and creative software.' },
-                  { icon: '🛡️', title: 'Security', desc: 'VPNs, password managers, encryption tools, and privacy solutions.' },
-                  { icon: '☁️', title: 'Cloud & SaaS', desc: 'Cloud platforms, hosting, serverless, and business SaaS tools.' },
+                  { icon: '🎨', title: 'Design & Media', desc: 'UI/UX platforms, image and video generators, prototyping, and creative software.' },
+                  { icon: '🛡️', title: 'Security & Privacy', desc: 'VPNs, security advisories, enterprise SOC tooling, and privacy compliance.' },
+                  { icon: '☁️', title: 'Cloud & SaaS', desc: 'Cloud platforms, hosting, serverless architectures, and business SaaS tools.' },
                 ].map((item) => (
                   <div key={item.title} style={{
                     background: 'var(--bg-secondary)',
@@ -72,16 +113,16 @@ export default function AboutPage() {
               </div>
             </div>
 
-            {/* Our Approach */}
+            {/* Editorial Policy & AI Disclosure */}
             <div>
-              <div className="section__label">{'// Our Approach'}</div>
-              <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>How We Review</h2>
+              <div className="section__label">{'// Editorial Policy'}</div>
+              <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>How We Research &amp; Fact-Check</h2>
               <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
                 {[
-                  { step: '01', title: 'Primary-Source Research', desc: 'We review official documentation, changelogs, licensing terms, and published technical benchmarks before writing.' },
-                  { step: '02', title: 'Transparent Scoring', desc: 'Our rating breakdown covers performance, usability, pricing, and support — no hidden criteria.' },
-                  { step: '03', title: 'Head-to-Head Comparisons', desc: 'When tools compete, we run them side-by-side on identical tasks to give you a clear winner.' },
-                  { step: '04', title: 'Regular Updates', desc: 'Tech evolves fast. We revisit and update our reviews quarterly to keep recommendations current.' },
+                  { step: '01', title: 'Primary-Source Research', desc: 'We base every analysis on official vendor documentation, changelogs, regulatory announcements, licensing terms, and published technical benchmarks.' },
+                  { step: '02', title: 'Structured Comparisons', desc: 'We evaluate tools using consistent criteria—capabilities, pricing tiers, deployment constraints, privacy terms, and practical limitations.' },
+                  { step: '03', title: 'Editorial Review & AI Transparency', desc: 'Modern AI tools may assist our workflow with research organization, formatting, or translation, but every published article is reviewed, fact-checked, and edited by our human editor before going live.' },
+                  { step: '04', title: 'Corrections & Updates', desc: 'Software pricing and model specs change quickly. If you spot an outdated metric or factual error, email us and we verify and update the article promptly.' },
                 ].map((item) => (
                   <div key={item.step} style={{
                     display: 'flex',
@@ -106,12 +147,15 @@ export default function AboutPage() {
                   </div>
                 ))}
               </div>
+              <p style={{ color: 'var(--text-tertiary)', fontSize: '0.85rem', marginTop: 'var(--space-4)' }}>
+                Editorial policy last updated: December 31, 2026
+              </p>
             </div>
 
             {/* Contact CTA */}
             <div id="contactForm">
               <div className="section__label">{'// Get in Touch'}</div>
-              <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>Contact & Partnerships</h2>
+              <h2 className="section__title" style={{ marginBottom: 'var(--space-6)' }}>Contact &amp; Corrections</h2>
               <div style={{
                 background: 'var(--bg-secondary)',
                 border: '1px solid var(--border-card)',
@@ -121,20 +165,14 @@ export default function AboutPage() {
                 gap: 'var(--space-6)',
               }}>
                 <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, fontSize: 'var(--fs-md)', margin: 0 }}>
-                  Have an editorial question, partnership inquiry, advertising proposal, or want to submit an AI tool for comprehensive benchmark testing? We welcome your messages.
+                  Have an editorial question, factual correction, privacy request, or partnership inquiry? Reach our desk directly at our unified email address or via the contact form.
                 </p>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-4)' }}>
                   <div style={{ padding: 'var(--space-4)', background: 'var(--bg-input)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-card)' }}>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>General Inquiries</div>
-                    <a href="mailto:contact@technova-ai.online" style={{ color: 'var(--color-primary-light)', fontWeight: 600, wordBreak: 'break-all' }}>
-                      contact@technova-ai.online
-                    </a>
-                  </div>
-                  <div style={{ padding: 'var(--space-4)', background: 'var(--bg-input)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-card)' }}>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Sponsorships & Ads</div>
-                    <a href="mailto:partners@technova-ai.online" style={{ color: 'var(--color-primary-light)', fontWeight: 600, wordBreak: 'break-all' }}>
-                      partners@technova-ai.online
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Official Editorial &amp; General Desk</div>
+                    <a href={`mailto:${PRIMARY_EDITOR.email}`} style={{ color: 'var(--color-primary-light)', fontWeight: 600, wordBreak: 'break-all' }}>
+                      {PRIMARY_EDITOR.email}
                     </a>
                   </div>
                 </div>
@@ -155,7 +193,7 @@ export default function AboutPage() {
                       textDecoration: 'none',
                     }}
                   >
-                    Open Contact & Inquiry Desk →
+                    Open Contact &amp; Inquiry Desk →
                   </Link>
                 </div>
               </div>

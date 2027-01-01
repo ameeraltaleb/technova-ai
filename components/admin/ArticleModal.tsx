@@ -251,7 +251,7 @@ export default function ArticleModal({
         .join('\n\n');
     }
 
-    const cleanAuthor = authorName.trim() || 'TechNova AI Team';
+    const cleanAuthor = authorName.trim() || 'Ameer Altaleb';
 
     const rawArticleItem: ArticleItem = {
       id: cleanSlug,
@@ -260,7 +260,7 @@ export default function ArticleModal({
       category,
       author: {
         name: cleanAuthor,
-        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanAuthor)}&background=random`,
+        avatar: '/logo.png',
       },
       date: initialArticle?.date || new Date().toISOString().split('T')[0],
       updatedAt: new Date().toISOString(),
